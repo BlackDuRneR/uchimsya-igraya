@@ -1,5 +1,5 @@
 // Учимся играя — работа без интернета
-const CACHE='uchimsya-igraya-v44';
+const CACHE='uchimsya-igraya-v45';
 const VCACHE='uchimsya-voice-v1'; // записи голоса: качаются один раз и не удаляются при обновлении
 const BCACHE='uchimsya-bg-v1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./apple-touch-icon.png'];
@@ -23,7 +23,7 @@ async function background(request){
 // Сначала берём свежую версию из сети, без сети — из кэша
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
-  if(e.request.url.startsWith(new URL('./bg/',self.registration.scope).href)){
+  if(['./bg/','./art/'].some(dir=>e.request.url.startsWith(new URL(dir,self.registration.scope).href))){
     e.respondWith(background(e.request));return;
   }
   if(e.request.url.includes('/voice/')){e.respondWith(caches.open(VCACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n;}))));return;}
