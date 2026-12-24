@@ -1063,10 +1063,57 @@ body.ev-ny #mpv .mp-world-wrap{background-image:radial-gradient(circle at 20% 10
 #stv{z-index:46;background:linear-gradient(#141C4A,#2A2F7A 55%,#3E3A8F)}
 .st-wrap{position:relative;min-height:100%;max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;color:#EDEBFF}
 .st-wrap .cl-top{position:relative;z-index:1}.st-wrap .cl-top h1{color:#fff;font-size:clamp(18px,5vw,24px)}
-.st-wrap .pf-ib{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
-.st-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}.st-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:stTw 3s ease-in-out infinite}
-@keyframes stTw{50%{opacity:.15;transform:scale(.6)}}
-.st-intro{position:relative;margin:12px 4px;font-size:15.5px;line-height:1.5;color:#CFCBFF}
+.st-wrap .pf-ib{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+#stv{overflow:hidden;--st-panel:rgba(20,26,74,.78)}
+.st-bg,.game-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 82%;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.game-bg{position:fixed;z-index:-1;object-position:center bottom}
+body:not(.inapp) .game-bg,.game-bg:not(.visible){display:none}
+.st-bg.visible,.game-bg.visible{opacity:1}
+.st-pages{position:absolute;inset:0;z-index:1;overflow:auto;overscroll-behavior:contain}
+.st-wrap .cl-top,.st-reading{background:var(--st-panel);border-radius:22px}
+.st-wrap .cl-top{padding:4px;border-radius:28px}
+.st-wrap.st-long{height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom))}
+.st-long .st-scene{margin:6px 0}
+.st-long .st-prog{flex:none;background:rgba(20,26,74,.45);margin-top:8px;height:6px}
+.st-reading{position:relative;display:flex;flex-direction:column;min-height:0;max-height:46%;padding:12px 14px;box-sizing:border-box}
+.st-copy{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;line-height:1.39;font-size:clamp(16px,4.25vw,21px);max-height:round(down,100%,1lh)}
+.st-copy::-webkit-scrollbar{display:none}
+.st-reading>i{position:absolute;top:12px;right:5px;width:4px;border-radius:4px;background:#ffda75;pointer-events:none}
+.st-long .st-reading .st-txt{margin:0;line-height:inherit;font-size:inherit}
+.st-long .st-nav{margin-top:auto;padding:10px 0 4px}
+@media(max-height:680px){
+ .st-long .st-art3{font-size:42px!important}
+ .st-long .st-nav{grid-template-columns:50px 1fr 1fr;gap:6px}
+ .st-long .st-nav button{min-height:48px;font-size:15px}
+ .st-wrap.st-long{padding-inline:8px}
+ .st-long .cl-top h1{font-size:16px}
+}
+@media(orientation:landscape){
+ .st-bg{object-position:center 90%}
+ .st-wrap.st-long{width:49%;margin:0 2%;padding-inline:0}
+ #stv[data-scene="tale-winter-3"] .st-long{margin-left:auto}
+ .st-long .st-reading{max-height:100%}
+ .st-long .st-art3{font-size:clamp(36px,9vh,78px)!important}
+}
+@media(max-height:480px){
+ .st-wrap.st-long{width:65%;padding-top:4px;padding-bottom:4px}
+ .st-long .st-scene{display:none}
+ .st-long .st-prog{margin:5px}
+}
+.st-library :is(.st-intro,.st-h,.st-card),.st-narrative,.st-choice .st-end,.st-choice .st-show{background:var(--st-panel);border-radius:20px}
+.st-library :is(.st-intro,.st-h){padding:10px 15px;margin-inline:0}
+.st-library .st-h{width:fit-content;max-width:100%;color:#ffe190}
+.st-library .st-card.mine{background:rgba(31,34,92,.88)}
+.st-library .st-ct small,.st-library .st-intro,.st-wrap .st-src,.st-wrap .st-again{color:#f1efff}
+.st-narrative{padding:12px 16px 4px;margin:10px 0}
+.st-narrative .st-txt{margin:0;line-height:1.4}
+.st-choice .st-end,.st-choice .st-show{padding:10px}
+.st-choice .st-end h2,.st-reading .st-end h2{color:#ffe190}
+.st-choice .st-art{font-size:clamp(68px,22vw,110px)}
+@media(orientation:landscape){
+ .st-wrap.st-library,.st-wrap.st-choice{width:49%;margin-left:2%;padding-inline:0}
+}
+.st-intro{position:relative;margin:12px 4px;font-size:15.5px;line-height:1.5;color:#f1efff}
 .st-list{position:relative;display:grid;gap:10px}
 .st-card{display:flex;align-items:center;gap:12px;border:none;border-radius:22px;background:rgba(255,255,255,.1);padding:14px;font:inherit;text-align:left;color:#fff;cursor:pointer;border:2px solid rgba(255,255,255,.12)}
 .st-card.mine{background:rgba(255,255,255,.18);border-color:#FFD86B}.st-card:active{transform:scale(.98)}
@@ -1083,11 +1130,26 @@ body.ev-ny #mpv .mp-world-wrap{background-image:radial-gradient(circle at 20% 10
 .st-task button.ok{background:#D9F7E3;box-shadow:0 5px 0 #9FDDB3}.st-task button.no{animation:mpShake .4s}
 .st-show{position:relative;text-align:center;font-size:clamp(40px,10vw,56px);letter-spacing:4px;margin-top:6px}
 .st-end{position:relative;text-align:center;margin-top:8px}.st-moon{font-size:72px;animation:stFloat 4s ease-in-out infinite}.st-end h2{color:#FFD86B;margin:4px 0 12px;font-size:clamp(22px,6vw,28px)}
-.st-btns .mp-go{margin:0}.st-btns .pr-btn{margin:0}
-.st-task button{overflow:hidden}
+.st-btns .mp-go{margin:0;background:#176946;box-shadow:0 5px 0 #104632,0 8px 16px rgba(20,26,74,.25)}.st-btns .pr-btn{margin:0}
+.st-task button{overflow:hidden;padding:0}
+.st-task .st-word{font-size:clamp(22px,6.2vw,34px)}
+@media(max-width:360px){
+ .st-choice .st-task{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+ .st-task .st-word{font-size:clamp(19px,6vw,22px)}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .st-wrap.st-choice{padding:calc(8px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom))}
+ .st-choice .cl-top h1{font-size:16px}
+ .st-choice .st-art{font-size:52px}
+ .st-choice .st-scene{margin-top:6px}
+ .st-choice .st-narrative{padding:8px 12px 0;margin:4px 0}
+ .st-choice .st-txt{font-size:17px;line-height:1.35}
+ .st-choice .st-ch button{padding:7px 12px}
+ .st-choice .st-show{font-size:32px;padding:6px}
+ .st-choice .st-task button{min-height:76px}
+}
 .st-h{position:relative;font-size:19px;margin:18px 4px 10px;color:#FFD86B}
 .st-prog{position:relative;height:8px;border-radius:8px;background:rgba(255,255,255,.16);margin:10px 4px 0;overflow:hidden}.st-prog i{display:block;height:100%;border-radius:8px;background:#FFD86B}
-.st-long .st-txt{font-size:clamp(17px,4.4vw,21px);line-height:1.5}
 .st-art3{font-size:clamp(58px,16vw,96px)!important;letter-spacing:4px}
 .st-src{display:block;color:#CFCBFF;font-size:12.5px;margin-top:-4px}
 .st-nav{position:sticky;bottom:0;display:grid;grid-template-columns:64px 1fr 1fr;gap:10px;padding:10px 0 calc(6px + env(safe-area-inset-bottom));margin-top:8px;z-index:3}
@@ -1730,6 +1792,8 @@ html.th .cmp .grp .o{font-size:clamp(24px,min(8vw,4.4dvh),44px)!important;max-wi
 html.th .cmp+.choices .ch{height:clamp(70px,11.5dvh,108px)!important}
 
 /* вопрос-заголовок с кнопкой озвучки внутри «облачка» */
+html.th.ingame #app :is(.ask,.wq,.target):not(:first-child):not(:empty),
+html.th.ingame #app :is(.hint,.why,.wwhy,.task,.say,.trhint,.pt-hint,p.voice):not(:empty){background:rgba(255,255,255,.86);color:var(--t-ink);border-radius:18px;box-shadow:0 0 0 4px rgba(255,255,255,.86)}
 html.th.ingame :is(.ask,.wq,.target):first-child{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px!important}
 /* мало вариантов ответа — плитки крупнее (2 в ряд, как в макете) */
 html.th .opts:not(:has(&gt; :nth-child(5))) &gt; .opt:not([data-b]):not([style*=&quot;min-width:0&quot;]){min-width:clamp(110px,min(40vw,21dvh),250px)!important;min-height:clamp(110px,min(40vw,21dvh),250px)!important;font-size:clamp(64px,min(23vw,12.5dvh),150px)!important}
@@ -2502,6 +2566,7 @@ const esc2=x=&gt;String(x).replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&
 function artOf(e){try{if(window.parent!==window&amp;&amp;window.parent.ICONS&amp;&amp;window.parent.ICONS.has(e))return &#x27;&#x27;;}catch(x){}const A=window.CARDART||{};const b=e.replace(/\uFE0F/g,&#x27;&#x27;);return A[e]||A[b]||A[b+&#x27;\uFE0F&#x27;]||&#x27;&#x27;;}
 function split(t){const m=t.match(/^(\S+)\s+(.*)$/);return m?[m[1],m[2]]:[&#x27;⭐&#x27;,t];}
 function showCats(){state=&#x27;cats&#x27;;cats=collect();
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,null);
  if(cats.length&lt;=1){showGames(0,true);return;}
  appEl.innerHTML=`&lt;div class=&quot;ncats nbs&quot;&gt;${cats.map((c,i)=&gt;{const [e,n]=split(c.t);const d=c.tiles.filter(played).length,N=c.tiles.length;
   const [n1,n2]=n.split(&#x27; · &#x27;);const st=d&gt;=N?3:d/N&gt;=.5?2:d&gt;0?1:0;const art=artOf(e);
@@ -2511,6 +2576,7 @@ function showCats(){state=&#x27;cats&#x27;;cats=collect();
  appEl.querySelectorAll(&#x27;.ncat&#x27;).forEach(b=&gt;b.onclick=()=&gt;{catScroll=scrollY;try{tone&amp;&amp;tone(&#x27;pop&#x27;)}catch(e){}try{play&amp;&amp;play(&#x27;pop&#x27;)}catch(e){}try{sfx&amp;&amp;sfx.pop()}catch(e){}push();showGames(+b.dataset.i);});
  title(&#x27;&#x27;);requestAnimationFrame(()=&gt;scrollTo(0,catScroll));}
 function showGames(i,only){state=&#x27;games&#x27;;lastCat=i;const c=cats[i];const [e,n]=split(c.t);
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,e);
  appEl.innerHTML=`&lt;h2 class=&quot;nh&quot;&gt;${e} ${n}&lt;/h2&gt;&lt;div class=&quot;menu&quot;&gt;&lt;/div&gt;`;const m=appEl.querySelector(&#x27;.menu&#x27;);c.tiles.forEach(t=&gt;{m.appendChild(t);tint(t);const old=t.querySelector(&#x27;.done&#x27;);if(old)old.remove();if(played(t))t.insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;done&quot; aria-label=&quot;пройдено&quot;&gt;✓&lt;/span&gt;&#x27;);});
  if(!only)title(`${e} ${n}`);requestAnimationFrame(()=&gt;scrollTo(0,listScroll));}
 window.home=function(){try{clearT&amp;&amp;clearT()}catch(e){}try{reset&amp;&amp;reset()}catch(e){}
@@ -3276,6 +3342,8 @@ html.th .cmp .grp .o{font-size:clamp(24px,min(8vw,4.4dvh),44px)!important;max-wi
 html.th .cmp+.choices .ch{height:clamp(70px,11.5dvh,108px)!important}
 
 /* вопрос-заголовок с кнопкой озвучки внутри «облачка» */
+html.th.ingame #app :is(.ask,.wq,.target):not(:first-child):not(:empty),
+html.th.ingame #app :is(.hint,.why,.wwhy,.task,.say,.trhint,.pt-hint,p.voice):not(:empty){background:rgba(255,255,255,.86);color:var(--t-ink);border-radius:18px;box-shadow:0 0 0 4px rgba(255,255,255,.86)}
 html.th.ingame :is(.ask,.wq,.target):first-child{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px!important}
 /* мало вариантов ответа — плитки крупнее (2 в ряд, как в макете) */
 html.th .opts:not(:has(&gt; :nth-child(5))) &gt; .opt:not([data-b]):not([style*=&quot;min-width:0&quot;]){min-width:clamp(110px,min(40vw,21dvh),250px)!important;min-height:clamp(110px,min(40vw,21dvh),250px)!important;font-size:clamp(64px,min(23vw,12.5dvh),150px)!important}
@@ -3588,7 +3656,7 @@ function gSorter(){reset();const names=shuffle(Object.keys(SHAPES)).slice(0,3);l
    if(!left){sfx.win();confetti();speak(L(&#x27;Все фигурки дома! Молодец!&#x27;,&#x27;Барлық пішін орнында! Жарайсың!&#x27;),600);later(gSorter,3000);}}else{sfx.bad();shake(h);speak(L(&#x27;Не подходит! Попробуй другой домик.&#x27;,&#x27;Сыймайды! Басқа үйшікті байқап көр.&#x27;));}}));}
 /* 5. Большой и маленький */
 function gSize(){reset();const o=rnd(OBJ),big=Math.random()&lt;.5,q=L(`Где ${big?&#x27;большой&#x27;:&#x27;маленький&#x27;}?`,big?&#x27;Үлкені қайсы?&#x27;:&#x27;Кішкентайы қайсы?&#x27;),ord=shuffle([1,0]);
- app.innerHTML=askBar(q)+`&lt;div class=&quot;opts&quot; style=&quot;align-items:flex-end&quot;&gt;${ord.map(b=&gt;`&lt;button class=&quot;opt&quot; data-b=&quot;${b}&quot; style=&quot;font-size:${b?170:70}px&quot;&gt;${o[0]}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;bindAsk(q);
+ app.innerHTML=askBar(q)+`&lt;div data-nostk class=&quot;opts&quot; style=&quot;align-items:flex-end&quot;&gt;${ord.map(b=&gt;`&lt;button class=&quot;opt&quot; data-b=&quot;${b}&quot; style=&quot;font-size:${b?170:70}px&quot;&gt;${o[0]}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;bindAsk(q);
  app.querySelectorAll(&#x27;.opt&#x27;).forEach(btn=&gt;btn.onclick=()=&gt;{if(+btn.dataset.b===(big?1:0)){bump(btn);good(btn,L(big?&#x27;Да! Большой!&#x27;:&#x27;Да! Маленький!&#x27;,big?&#x27;Иә! Үлкені!&#x27;:&#x27;Иә! Кішкентайы!&#x27;));later(gSize,1900);app.querySelectorAll(&#x27;.opt&#x27;).forEach(x=&gt;x.onclick=null);}
   else{shake(btn);sfx.bad();speak(L(big?&#x27;Это маленький. А где большой?&#x27;:&#x27;Это большой. А где маленький?&#x27;,big?&#x27;Бұл — кішкентайы. Ал үлкені қайсы?&#x27;:&#x27;Бұл — үлкені. Ал кішкентайы қайсы?&#x27;));}});}
 /* 6. Считаем до 5 */
@@ -3666,8 +3734,8 @@ function gOpp(){reset();const pr=rnd(OPP),flip=Math.random()&lt;.5,a=flip?pr[1]:
 /* ===== Поставь по росту ===== */
 function gNest(){reset();const e=rnd([&quot;🐻&quot;,&quot;🐰&quot;,&quot;🌳&quot;,&quot;🏠&quot;,&quot;🐟&quot;,&quot;🎄&quot;]),sizes=[60,90,125,165];let next=0;
  const order=shuffle([0,1,2,3]);
- app.innerHTML=`&lt;h2&gt;${L(&#x27;Поставь по росту: от маленького к большому&#x27;,&#x27;Бойына қарай қой: кішкентайдан үлкенге&#x27;)}&lt;/h2&gt;&lt;div class=&quot;row3&quot; id=&quot;line&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;row3&quot; id=&quot;pile&quot;&gt;${order.map(i=&gt;`&lt;button class=&quot;opt&quot; data-i=&quot;${i}&quot; style=&quot;font-size:${sizes[i]}px;min-width:0;min-height:0;padding:10px 14px&quot;&gt;${e}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+ app.innerHTML=`&lt;h2&gt;${L(&#x27;Поставь по росту: от маленького к большому&#x27;,&#x27;Бойына қарай қой: кішкентайдан үлкенге&#x27;)}&lt;/h2&gt;&lt;div data-nostk class=&quot;row3&quot; id=&quot;line&quot;&gt;&lt;/div&gt;
+  &lt;div data-nostk class=&quot;row3&quot; id=&quot;pile&quot;&gt;${order.map(i=&gt;`&lt;button class=&quot;opt&quot; data-i=&quot;${i}&quot; style=&quot;font-size:${sizes[i]}px;min-width:0;min-height:0;padding:10px 14px&quot;&gt;${e}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
  speak(L(&#x27;Поставь по росту. Сначала самый маленький!&#x27;,&#x27;Бойына қарай қой. Алдымен ең кішкентайын!&#x27;));
  app.querySelectorAll(&#x27;#pile .opt&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(+b.dataset.i===next){document.getElementById(&#x27;line&#x27;).appendChild(b);b.onclick=null;b.classList.add(&#x27;ok&#x27;);sfx.snap();star();next++;
    if(next===4){sfx.win();confetti();speak(L(&#x27;От маленького к большому! Молодец!&#x27;,&#x27;Кішкентайдан үлкенге! Жарайсың!&#x27;));later(gNest,3000);}else speak((KZ?[&#x27;Енді үлкенірегін&#x27;,&#x27;Одан да үлкенін&#x27;,&#x27;Енді ең үлкенін&#x27;]:[&#x27;Теперь побольше&#x27;,&#x27;Ещё больше&#x27;,&#x27;А теперь самый большой&#x27;])[next-1]);}
@@ -4312,6 +4380,7 @@ const esc2=x=&gt;String(x).replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&
 function artOf(e){try{if(window.parent!==window&amp;&amp;window.parent.ICONS&amp;&amp;window.parent.ICONS.has(e))return &#x27;&#x27;;}catch(x){}const A=window.CARDART||{};const b=e.replace(/\uFE0F/g,&#x27;&#x27;);return A[e]||A[b]||A[b+&#x27;\uFE0F&#x27;]||&#x27;&#x27;;}
 function split(t){const m=t.match(/^(\S+)\s+(.*)$/);return m?[m[1],m[2]]:[&#x27;⭐&#x27;,t];}
 function showCats(){state=&#x27;cats&#x27;;cats=collect();
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,null);
  if(cats.length&lt;=1){showGames(0,true);return;}
  appEl.innerHTML=`&lt;div class=&quot;ncats nbs&quot;&gt;${cats.map((c,i)=&gt;{const [e,n]=split(c.t);const d=c.tiles.filter(played).length,N=c.tiles.length;
   const [n1,n2]=n.split(&#x27; · &#x27;);const st=d&gt;=N?3:d/N&gt;=.5?2:d&gt;0?1:0;const art=artOf(e);
@@ -4321,6 +4390,7 @@ function showCats(){state=&#x27;cats&#x27;;cats=collect();
  appEl.querySelectorAll(&#x27;.ncat&#x27;).forEach(b=&gt;b.onclick=()=&gt;{catScroll=scrollY;try{tone&amp;&amp;tone(&#x27;pop&#x27;)}catch(e){}try{play&amp;&amp;play(&#x27;pop&#x27;)}catch(e){}try{sfx&amp;&amp;sfx.pop()}catch(e){}push();showGames(+b.dataset.i);});
  title(&#x27;&#x27;);requestAnimationFrame(()=&gt;scrollTo(0,catScroll));}
 function showGames(i,only){state=&#x27;games&#x27;;lastCat=i;const c=cats[i];const [e,n]=split(c.t);
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,e);
  appEl.innerHTML=`&lt;h2 class=&quot;nh&quot;&gt;${e} ${n}&lt;/h2&gt;&lt;div class=&quot;menu&quot;&gt;&lt;/div&gt;`;const m=appEl.querySelector(&#x27;.menu&#x27;);c.tiles.forEach(t=&gt;{m.appendChild(t);tint(t);const old=t.querySelector(&#x27;.done&#x27;);if(old)old.remove();if(played(t))t.insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;done&quot; aria-label=&quot;пройдено&quot;&gt;✓&lt;/span&gt;&#x27;);});
  if(!only)title(`${e} ${n}`);requestAnimationFrame(()=&gt;scrollTo(0,listScroll));}
 window.home=function(){try{clearT&amp;&amp;clearT()}catch(e){}try{reset&amp;&amp;reset()}catch(e){}
@@ -5265,6 +5335,8 @@ html.th .cmp .grp .o{font-size:clamp(24px,min(8vw,4.4dvh),44px)!important;max-wi
 html.th .cmp+.choices .ch{height:clamp(70px,11.5dvh,108px)!important}
 
 /* вопрос-заголовок с кнопкой озвучки внутри «облачка» */
+html.th.ingame #app :is(.ask,.wq,.target):not(:first-child):not(:empty),
+html.th.ingame #app :is(.hint,.why,.wwhy,.task,.say,.trhint,.pt-hint,p.voice):not(:empty){background:rgba(255,255,255,.86);color:var(--t-ink);border-radius:18px;box-shadow:0 0 0 4px rgba(255,255,255,.86)}
 html.th.ingame :is(.ask,.wq,.target):first-child{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px!important}
 /* мало вариантов ответа — плитки крупнее (2 в ряд, как в макете) */
 html.th .opts:not(:has(&gt; :nth-child(5))) &gt; .opt:not([data-b]):not([style*=&quot;min-width:0&quot;]){min-width:clamp(110px,min(40vw,21dvh),250px)!important;min-height:clamp(110px,min(40vw,21dvh),250px)!important;font-size:clamp(64px,min(23vw,12.5dvh),150px)!important}
@@ -7323,6 +7395,7 @@ const esc2=x=&gt;String(x).replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&
 function artOf(e){try{if(window.parent!==window&amp;&amp;window.parent.ICONS&amp;&amp;window.parent.ICONS.has(e))return &#x27;&#x27;;}catch(x){}const A=window.CARDART||{};const b=e.replace(/\uFE0F/g,&#x27;&#x27;);return A[e]||A[b]||A[b+&#x27;\uFE0F&#x27;]||&#x27;&#x27;;}
 function split(t){const m=t.match(/^(\S+)\s+(.*)$/);return m?[m[1],m[2]]:[&#x27;⭐&#x27;,t];}
 function showCats(){state=&#x27;cats&#x27;;cats=collect();
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,null);
  if(cats.length&lt;=1){showGames(0,true);return;}
  appEl.innerHTML=`&lt;div class=&quot;ncats nbs&quot;&gt;${cats.map((c,i)=&gt;{const [e,n]=split(c.t);const d=c.tiles.filter(played).length,N=c.tiles.length;
   const [n1,n2]=n.split(&#x27; · &#x27;);const st=d&gt;=N?3:d/N&gt;=.5?2:d&gt;0?1:0;const art=artOf(e);
@@ -7332,6 +7405,7 @@ function showCats(){state=&#x27;cats&#x27;;cats=collect();
  appEl.querySelectorAll(&#x27;.ncat&#x27;).forEach(b=&gt;b.onclick=()=&gt;{catScroll=scrollY;try{tone&amp;&amp;tone(&#x27;pop&#x27;)}catch(e){}try{play&amp;&amp;play(&#x27;pop&#x27;)}catch(e){}try{sfx&amp;&amp;sfx.pop()}catch(e){}push();showGames(+b.dataset.i);});
  title(&#x27;&#x27;);requestAnimationFrame(()=&gt;scrollTo(0,catScroll));}
 function showGames(i,only){state=&#x27;games&#x27;;lastCat=i;const c=cats[i];const [e,n]=split(c.t);
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,e);
  appEl.innerHTML=`&lt;h2 class=&quot;nh&quot;&gt;${e} ${n}&lt;/h2&gt;&lt;div class=&quot;menu&quot;&gt;&lt;/div&gt;`;const m=appEl.querySelector(&#x27;.menu&#x27;);c.tiles.forEach(t=&gt;{m.appendChild(t);tint(t);const old=t.querySelector(&#x27;.done&#x27;);if(old)old.remove();if(played(t))t.insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;done&quot; aria-label=&quot;пройдено&quot;&gt;✓&lt;/span&gt;&#x27;);});
  if(!only)title(`${e} ${n}`);requestAnimationFrame(()=&gt;scrollTo(0,listScroll));}
 window.home=function(){try{clearT&amp;&amp;clearT()}catch(e){}try{reset&amp;&amp;reset()}catch(e){}
@@ -8083,6 +8157,8 @@ html.th .cmp .grp .o{font-size:clamp(24px,min(8vw,4.4dvh),44px)!important;max-wi
 html.th .cmp+.choices .ch{height:clamp(70px,11.5dvh,108px)!important}
 
 /* вопрос-заголовок с кнопкой озвучки внутри «облачка» */
+html.th.ingame #app :is(.ask,.wq,.target):not(:first-child):not(:empty),
+html.th.ingame #app :is(.hint,.why,.wwhy,.task,.say,.trhint,.pt-hint,p.voice):not(:empty){background:rgba(255,255,255,.86);color:var(--t-ink);border-radius:18px;box-shadow:0 0 0 4px rgba(255,255,255,.86)}
 html.th.ingame :is(.ask,.wq,.target):first-child{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px!important}
 /* мало вариантов ответа — плитки крупнее (2 в ряд, как в макете) */
 html.th .opts:not(:has(&gt; :nth-child(5))) &gt; .opt:not([data-b]):not([style*=&quot;min-width:0&quot;]){min-width:clamp(110px,min(40vw,21dvh),250px)!important;min-height:clamp(110px,min(40vw,21dvh),250px)!important;font-size:clamp(64px,min(23vw,12.5dvh),150px)!important}
@@ -8612,6 +8688,7 @@ const esc2=x=&gt;String(x).replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&
 function artOf(e){try{if(window.parent!==window&amp;&amp;window.parent.ICONS&amp;&amp;window.parent.ICONS.has(e))return &#x27;&#x27;;}catch(x){}const A=window.CARDART||{};const b=e.replace(/\uFE0F/g,&#x27;&#x27;);return A[e]||A[b]||A[b+&#x27;\uFE0F&#x27;]||&#x27;&#x27;;}
 function split(t){const m=t.match(/^(\S+)\s+(.*)$/);return m?[m[1],m[2]]:[&#x27;⭐&#x27;,t];}
 function showCats(){state=&#x27;cats&#x27;;cats=collect();
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,null);
  if(cats.length&lt;=1){showGames(0,true);return;}
  appEl.innerHTML=`&lt;div class=&quot;ncats nbs&quot;&gt;${cats.map((c,i)=&gt;{const [e,n]=split(c.t);const d=c.tiles.filter(played).length,N=c.tiles.length;
   const [n1,n2]=n.split(&#x27; · &#x27;);const st=d&gt;=N?3:d/N&gt;=.5?2:d&gt;0?1:0;const art=artOf(e);
@@ -8621,6 +8698,7 @@ function showCats(){state=&#x27;cats&#x27;;cats=collect();
  appEl.querySelectorAll(&#x27;.ncat&#x27;).forEach(b=&gt;b.onclick=()=&gt;{catScroll=scrollY;try{tone&amp;&amp;tone(&#x27;pop&#x27;)}catch(e){}try{play&amp;&amp;play(&#x27;pop&#x27;)}catch(e){}try{sfx&amp;&amp;sfx.pop()}catch(e){}push();showGames(+b.dataset.i);});
  title(&#x27;&#x27;);requestAnimationFrame(()=&gt;scrollTo(0,catScroll));}
 function showGames(i,only){state=&#x27;games&#x27;;lastCat=i;const c=cats[i];const [e,n]=split(c.t);
+ if(EMB&amp;&amp;P.NAVBACKGROUND)P.NAVBACKGROUND(window.frameElement,e);
  appEl.innerHTML=`&lt;h2 class=&quot;nh&quot;&gt;${e} ${n}&lt;/h2&gt;&lt;div class=&quot;menu&quot;&gt;&lt;/div&gt;`;const m=appEl.querySelector(&#x27;.menu&#x27;);c.tiles.forEach(t=&gt;{m.appendChild(t);tint(t);const old=t.querySelector(&#x27;.done&#x27;);if(old)old.remove();if(played(t))t.insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;done&quot; aria-label=&quot;пройдено&quot;&gt;✓&lt;/span&gt;&#x27;);});
  if(!only)title(`${e} ${n}`);requestAnimationFrame(()=&gt;scrollTo(0,listScroll));}
 window.home=function(){try{clearT&amp;&amp;clearT()}catch(e){}try{reset&amp;&amp;reset()}catch(e){}
@@ -11301,6 +11379,10 @@ function openSec(id){const f=document.getElementById(id);
  if(!f.hasAttribute('srcdoc')) f.srcdoc=f.dataset.src;
  document.querySelectorAll('iframe').forEach(x=>x.style.display='none');
  f.style.display='block';cur=f;curId=id;secT=T[id][kzOn()?1:0];document.getElementById('ttl').textContent=secT;document.body.classList.add('inapp');document.body.dataset.sec=id;scrollTo(0,0);
+ if(window.NAVBACKGROUND){
+   const nav=f.contentWindow.NAV;
+   NAVBACKGROUND(f,nav&&nav.state()!=='cats'?nav.cat()?.e:null);
+ }
  try{f.contentWindow.focus();}catch(e){}}
 function closeSec(){if(cur){try{cur.contentWindow.speechSynthesis.cancel();}catch(e){}try{cur.contentWindow.reset&&cur.contentWindow.reset();}catch(e){}try{cur.contentWindow.clearT&&cur.contentWindow.clearT();}catch(e){}
  try{cur.contentWindow.NAV&&cur.contentWindow.NAV.reset();}catch(e){}cur.style.display='none';}cur=null;curId=null;document.body.classList.remove('inapp');delete document.body.dataset.sec;refresh();}
@@ -13954,20 +14036,39 @@ let voiceOn=true;
 let rid=0;
 function read(t,cb){const my=++rid;try{speechSynthesis.cancel();if(!voiceOn)return;const kz=kzOn();if(kz&&!vKz){const R=(()=>{try{const V=window.VOICE||(window.parent&&window.parent.VOICE);return !!(V&&V.has(String(t).replace(/[«»„“]/g,''),true))}catch(e){return false}})();if(!R)return;}const u=new SpeechSynthesisUtterance(t.replace(/[«»„“]/g,''));u.lang=kz?'kk-KZ':'ru-RU';const v=kz?vKz:vRu;if(v)u.voice=v;u.rate=.86;u.pitch=1;if(cb)u.addEventListener('end',()=>{if(my===rid)cb();});speechSynthesis.speak(u);}catch(e){}}
 const V=document.createElement('div');V.id='stv';V.className='mp-screen';V.setAttribute('aria-hidden','true');document.body.appendChild(V);
-const STARS=`<div class="st-sky" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%90}%;animation-delay:${(i%7)*.5}s"></i>`).join('')}</div>`;
+const pages=document.createElement('div');pages.className='st-pages';V.appendChild(pages);
 let cur=null,scene=null,depth=0;
 const done=()=>{try{return PF.stats().stories||{}}catch(e){return {}}};
 /* ---- длинная сказка: книжка со страницами, сова читает и сама перелистывает ---- */
 let autoT=null,autoOn=true;
+// Указатель прокрутки виден и на телефонах, где системная полоса скрывается.
+function scrollMark(box){
+ const mark=box.nextElementSibling;
+ const update=()=>{
+   const fraction=box.clientHeight/box.scrollHeight;
+   mark.hidden=!(fraction<1);
+   if(!mark.hidden){
+     mark.style.height=box.clientHeight*fraction+'px';
+     mark.style.transform='translateY('+(box.scrollTop*fraction)+'px)';
+   }
+ };
+ box.onscroll=update;
+ if(window.ResizeObserver){
+   const observer=new ResizeObserver(()=>{if(box.isConnected)update();else observer.disconnect();});
+   observer.observe(box);observer.observe(box.firstElementChild);
+ }
+ update();
+}
 function openLong(id,i){const F=FT.find(f=>f.id===id);if(!F)return;clearTimeout(autoT);rid++;cur=F;const n=F.pg.length;
  const saved=()=>{try{return JSON.parse(localStorage.getItem('st_long')||'{}')}catch(e){return {}}};const put=v=>{const o=saved();if(v===null)delete o[id];else o[id]=v;try{localStorage.setItem('st_long',JSON.stringify(o))}catch(e){}};
  if(i===undefined){i=saved()[id]||0;if(i>=n)i=0;}put(i);const p=F.pg[i],last=i===n-1;
- V.innerHTML=`<div class="st-wrap st-long">${STARS}<div class="cl-top"><button class="pf-ib" id="stBack" aria-label="Назад">‹</button><h1>${F.t}</h1><button class="pf-ib" id="stAuto" aria-label="${autoOn?'Пауза':'Слушать'}">${autoOn?'⏸️':'▶️'}</button></div>
+ STBACKGROUND(id,i);pages.innerHTML=`<div class="st-wrap st-long"><div class="cl-top"><button class="pf-ib" id="stBack" aria-label="Назад">‹</button><h1>${F.t}</h1><button class="pf-ib" id="stAuto" aria-label="${autoOn?'Пауза':'Слушать'}">${autoOn?'⏸️':'▶️'}</button></div>
   <div class="st-prog" aria-label="Страница ${i+1} из ${n}"><i style="width:${((i+1)/n*100).toFixed(1)}%"></i></div>
-  <div class="st-scene"><div class="st-art st-art3">${p[0]}</div><p class="st-txt">${esc(p[1]).replace(/\n/g,'<br>')}</p></div>
-  ${last?`<div class="st-end"><h2>Вот и сказке конец!</h2><small class="st-src">${esc(F.src)}</small></div>`:''}
+  <div class="st-scene"><div class="st-art st-art3">${p[0]}</div></div>
+  <div class="st-reading"><div class="st-copy" tabindex="0"><p class="st-txt">${esc(p[1]).replace(/\n/g,'<br>')}</p>
+  ${last?`<div class="st-end"><h2>Вот и сказке конец!</h2><small class="st-src">${esc(F.src)}</small></div>`:''}</div><i aria-hidden="true"></i></div>
   <div class="st-nav"><button id="stPrev" ${i?'':'disabled'} aria-label="Предыдущая страница">‹</button><button id="stRead">🔊 Ещё раз</button>${last?'<button id="stNextP" class="go">📖 Сказки</button>':'<button id="stNextP" class="go">Дальше ›</button>'}</div></div>`;
- V.scrollTop=0;
+ pages.scrollTop=0;scrollMark(pages.querySelector('.st-copy'));
  const say=()=>{clearTimeout(autoT);const t=(i===0?F.t+'. ':'')+p[1].replace(/\n/g,' ');read(t,()=>{if(last){put(null);try{const st=PF.stats();st.stories=st.stories||{};st.stories[id]=(st.stories[id]||0)+1;PF.save();}catch(e){}return;}
    if(autoOn&&V.classList.contains('on')&&cur===F)autoT=setTimeout(()=>{if(autoOn&&cur===F&&V.classList.contains('on')&&!document.hidden)openLong(id,i+1);},700);});};
  if(autoOn)say();
@@ -13979,7 +14080,7 @@ function startLong(id){history.pushState({d:1,st:2},'');openLong(id);}
 function list(){clearTimeout(autoT);rid++;cur=null;speechSynthesis&&speechSynthesis.cancel();const my=['a02','a24','a56'].includes(curProf().age)?curProf().age:'a56';const D=done();const lock=curProf().lock;
  const ord=[...S].sort((a,b)=>(a.age===my?0:1)-(b.age===my?0:1)).filter(s=>!lock||s.age===my);
  const AO=['a02','a24','a56'],longs=[...FT].filter(f=>!lock||AO.indexOf(f.age)<=AO.indexOf(my));
- V.innerHTML=`<div class="st-wrap">${STARS}<div class="cl-top"><button class="pf-ib" id="stBack" aria-label="${TL('Назад','Артқа')}">‹</button><h1>🌙 ${TL('Сказки на ночь','Ұйқы алдындағы ертегілер')}</h1><span></span></div>
+ STBACKGROUND();pages.scrollTop=0;pages.innerHTML=`<div class="st-wrap st-library"><div class="cl-top"><button class="pf-ib" id="stBack" aria-label="${TL('Назад','Артқа')}">‹</button><h1>🌙 ${TL('Сказки на ночь','Ұйқы алдындағы ертегілер')}</h1><span></span></div>
   <p class="st-intro">${TL('Устройтесь поудобнее. Длинные народные сказки можно просто слушать, страницы листаются сами. А в сказках с выбором ты решаешь, что будет дальше.','Жайғасып отырыңыз. Жапалақ ертегі айтады, ал сен әрі қарай не болатынын таңдайсың.')}</p>
   ${kzOn()?'':`<h2 class="st-h">📖 Народные сказки</h2><div class="st-list">${longs.map(f=>`<button class="st-card st-lc" data-long="${f.id}"><span class="st-ce">${f.e}</span><span class="st-ct"><b>${f.t}</b><small>${f.pg.length} стр. · примерно ${Math.max(2,Math.round(f.pg.reduce((a,p)=>a+p[1].length,0)/800))} мин${D[f.id]?' · ✓ прочитано':''}</small></span></button>`).join('')}</div><h2 class="st-h">🌙 Сказки с выбором</h2>`}<div class="st-list">${ord.map(s=>`<button class="st-card ${s.age===my?'mine':''}" data-id="${s.id}"><span class="st-ce">${s.e}</span><span class="st-ct"><b>${TL(s.t[0],s.t[1])}</b><small>${AGL()[s.age]}${D[s.id]?' · ✓ '+TL('прочитано','оқылды'):''}</small></span></button>`).join('')}</div></div>`;
  V.querySelector('#stBack').onclick=()=>history.back();V.querySelectorAll('.st-card').forEach(b=>b.onclick=()=>b.dataset.long?startLong(b.dataset.long):start(b.dataset.id));}
@@ -13988,12 +14089,12 @@ function go(sid){scene=sid;depth++;const s=cur.sc[sid];const txt=TL(s.t[0],s.t[1
  let act='';
  if(s.ch)act=`<div class="st-ch">${s.ch.map((c,i)=>`<button data-c="${i}"><span>${c.e}</span>${TL(c.t[0],c.t[1])}</button>`).join('')}</div>`;
  else if(s.task){const T=s.task;if('size'in T){const sz=['clamp(28px,8vw,48px)','clamp(44px,13vw,76px)','clamp(62px,19vw,110px)'];const ord=[0,1,2].sort(()=>Math.random()-.5);act=`<div class="st-task">${ord.map(k=>`<button data-k="${k}" data-ok="${(T.size?k===2:k===0)?1:0}"><span style="font-size:${sz[k]};line-height:1">${T.emo}</span></button>`).join('')}</div>`;}
-  else act=`${T.show?`<div class="st-show">${T.show}</div>`:''}<div class="st-task">${[...T.opts].sort(()=>Math.random()-.5).map(o=>`<button data-ok="${o[2]}"><span>${TL(o[0],o[1])}</span></button>`).join('')}</div>`;}
+  else act=`${T.show?`<div class="st-show">${T.show}</div>`:''}<div class="st-task">${[...T.opts].sort(()=>Math.random()-.5).map(o=>`<button data-ok="${o[2]}"><span class="${/^[А-Яа-яЁё]{2}/.test(o[0])?'st-word':''}">${TL(o[0],o[1])}</span></button>`).join('')}</div>`;}
  else if(s.end)act=`<div class="st-end"><div class="st-moon">🌙</div><h2>${TL(`Спокойной ночи${nm?', '+esc(nm):''}!`,`Тыныш ұйықта${nm?', '+esc(nm):''}!`)}</h2><div class="st-btns"><button class="mp-go" id="stMore">📖 ${TL('Другая сказка','Басқа ертегі')}</button><button class="pr-btn" id="stHome">🏠 ${TL('На главную','Басты бетке')}</button></div></div>`;
  else act=`<div class="st-btns"><button class="mp-go" id="stNext">${TL('Дальше','Әрі қарай')} ›</button></div>`;
- V.innerHTML=`<div class="st-wrap">${STARS}<div class="cl-top"><button class="pf-ib" id="stBack" aria-label="${TL('Назад','Артқа')}">‹</button><h1>${cur.e} ${TL(cur.t[0],cur.t[1])}</h1><button class="pf-ib" id="stVoice" aria-label="voice">${voiceOn?'🔊':'🔇'}</button></div>
-  <div class="st-scene"><div class="st-art">${s.e}</div><p class="st-txt">${esc(txt)}</p><button class="st-again" id="stRead">🔊 ${TL('Прочитать ещё раз','Қайта оқу')}</button></div>${act}</div>`;
- V.scrollTop=0;read(txt);
+ STBACKGROUND(cur.id);pages.scrollTop=0;pages.innerHTML=`<div class="st-wrap st-choice"><div class="cl-top"><button class="pf-ib" id="stBack" aria-label="${TL('Назад','Артқа')}">‹</button><h1>${cur.e} ${TL(cur.t[0],cur.t[1])}</h1><button class="pf-ib" id="stVoice" aria-label="voice">${voiceOn?'🔊':'🔇'}</button></div>
+  <div class="st-scene"><div class="st-art">${s.e}</div><div class="st-narrative"><p class="st-txt">${esc(txt)}</p><button class="st-again" id="stRead">🔊 ${TL('Прочитать ещё раз','Қайта оқу')}</button></div></div>${act}</div>`;
+ pages.scrollTop=0;read(txt);
  V.querySelector('#stBack').onclick=()=>history.back();V.querySelector('#stRead').onclick=()=>read(txt);
  V.querySelector('#stVoice').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)try{speechSynthesis.cancel()}catch(e){};V.querySelector('#stVoice').textContent=voiceOn?'🔊':'🔇';};
  V.querySelectorAll('.st-ch button').forEach(b=>b.onclick=()=>go(s.ch[+b.dataset.c].go));
@@ -14004,7 +14105,7 @@ function go(sid){scene=sid;depth++;const s=cur.sc[sid];const txt=TL(s.t[0],s.t[1
   setTimeout(()=>{if(window.PVOICE&&PVOICE.has('night'))PVOICE.play('night');else read(TL(`Спокойной ночи${nm?', '+nm:''}!`,`Тыныш ұйықта${nm?', '+nm:''}!`));},Math.min(9000,txt.length*75));
   V.querySelector('#stMore').onclick=()=>{history.back();};V.querySelector('#stHome').onclick=()=>{history.back();setTimeout(()=>history.back(),80);};}}
 function show(on){V.classList.toggle('on',on);V.setAttribute('aria-hidden',on?'false':'true');if(on)document.body.classList.add('mpon');else if(!document.querySelector('.mp-screen.on'))document.body.classList.remove('mpon');}
-function open(){history.pushState({d:1,st:1},'');list();show(true);V.scrollTop=0;}
+function open(){history.pushState({d:1,st:1},'');list();show(true);pages.scrollTop=0;}
 window.STPOP=()=>{if(!V.classList.contains('on'))return false;clearTimeout(autoT);rid++;try{speechSynthesis.cancel()}catch(e){}if(cur){list();return true;}show(false);refresh();return true;};
 window.STORIES={open,list:()=>S.map(s=>s.id),long:()=>FT,startLong};
 })();
@@ -14123,6 +14224,10 @@ window.PVOICE={play,has,card,bind,refresh:refreshHave,PH};
    При выпуске новой версии — добавить запись В НАЧАЛО списка WN_LOG. */
 (function(){
 const WN_LOG=[
+ {v:44,d:'24.12.2026',it:[
+  ['📖','У сказок появились иллюстрации. Во время чтения они меняются вместе с сюжетом','Ертегілерге суреттер қосылды. Оқиға өрбіген сайын суреттер де ауысады'],
+  ['🎨','У каждой группы игр теперь свой фон. Сохранённые картинки открываются и без интернета','Әр ойын тобының өз фоны бар. Сақталған суреттер интернетсіз де ашылады'],
+  ['🐘','Игры «Большой и маленький» и «Поставь по росту»: картинки снова разного размера','«Үлкен және кішкентай» және «Бойы бойынша» ойындарында суреттердің өлшемі қайтадан әртүрлі']]},
  {v:43,d:'24.12.2026',it:[
   ['🗣️','Фразы больше не обрываются: все записи голоса выровнены от первого до последнего звука','Орысша дауыс жазбалары түзетілді: сөздер үзілмейді'],
   ['⏱️','Игра ждёт, пока голос договорит, и только потом даёт следующее задание','Ойын дауыс аяқталғанша күтеді, содан кейін келесі тапсырманы береді']]},
@@ -14439,6 +14544,98 @@ window.SFX={play,has:k=>!!S[k],resume,setMute:m=>{mute=!!m;}};
 })();
 /* Заставки при запуске нет: приложение сразу открывается на главном экране (по просьбе авторов, v42). */
 window.SPLASH={active:()=>false};
+/* Иллюстрации. Номера страниц в таблице начинаются с единицы. */
+(function(){
+ const tales={
+   kolobok:[1,2,2,2,2,2,2],
+   bears:[1,1,2,2,2,3,2,2,3,3],
+   hare:[1,2,2,2,2,2,2],
+   geese:[1,1,2,2,3,2,2,2],
+   goats:[1,1,1,1,1,1,2,3,3],
+   rooster:[1,1,1,2,2],
+   snow:[1,1,1,1,1,1,2],
+   winter:[1,1,1,2,2,2,3,3,3,3],
+   foxwolf:[1,1,1,2,2,3,3,3,3,4,4,4,4,4,4],
+   catfox:[1,1,1,1,1,1,1,2,2,2,2,2,2,2],
+   plut:[1,1,1,2,2,2,2,2,1],
+   frog:[1,2,3,3,3,3,3,3,3,1,1,1,3,4,4,4,5,6,6,7]
+ };
+ const stories=["chick","sleepy","star","garden","library","moon"];
+ const games={
+   a02:{"🔊":"farm","🧩":"playroom","👶":"home","🌍":"meadow","🔷":"blocks","🎨":"art"},
+   a24:{"🗣":"farm","🧩":"playroom","💛":"home","🌍":"meadow","🎨":"blocks","✨":"art","🧠":"maze","🔍":"forest","🔢":"market","🔤":"library"},
+   a56:{"🧩":"playroom","🧠":"maze","🔢":"market","🔤":"library","📖":"library","✏":"school","🐾":"animals","🌱":"garden","🇰🇿":"steppe","🚦":"city","🚀":"space","💡":"workshop","🔠":"library","📚":"library"},
+   aen:{"🎮":"playroom","💬":"home","👂":"meadow","🧠":"forest","📖":"library","🧥":"city","🤸":"stage"}
+ };
+ const url=name=>'bg/'+name+'.webp?v=1';
+ function page(id,i){
+   const n=tales[id]?.[i];
+   return n?'tale-'+id+'-'+n:null;
+ }
+ // Показать новый слой только после загрузки. При быстром листании
+ // игнорировать запоздавшие ответы, не трогать уже показанный фон.
+ function layer(host,cls){
+   let target=null,current=null;
+   function hide(img){
+     if(!img)return;
+     img.classList.remove('visible');
+     setTimeout(()=>img.remove(),420);
+   }
+   return name=>{
+     if(name===target)return;
+     target=name;
+     if(!name){hide(current);current=null;return;}
+     if(current?.dataset.scene===name)return;
+     const img=new Image();
+     img.alt='';img.className=cls;img.dataset.scene=name;
+     img.onload=()=>{
+       if(name!==target||current?.dataset.scene===name)return;
+       const old=current;
+       host.appendChild(img);current=img;
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{
+         if(current===img)img.classList.add('visible');
+         if(old)setTimeout(()=>old.remove(),420);
+       }));
+     };
+     img.onerror=()=>{if(name===target){target=null;hide(current);current=null;}};
+     img.src=url(name);
+   };
+ }
+ const story=layer(document.getElementById('stv'),'st-bg');
+ const game=layer(document.body,'game-bg');
+ let ahead;
+ window.STBACKGROUND=(id,i)=>{
+   const name=!id?'tales-list':stories.includes(id)?'story-'+id:page(id,i);
+   const next=page(id,i+1);
+   document.getElementById('stv').dataset.scene=name||'';
+   story(name);
+   if(next&&next!==name){
+     ahead=new Image();ahead.fetchPriority='low';ahead.src=url(next);
+   }else ahead=null;
+ };
+ window.NAVBACKGROUND=(frame,category)=>{
+   if(frame!==cur)return;
+   const name=games[curId]?.[category?.replace(/\uFE0F/g,'')];
+   game(name?'game-'+name:null);
+ };
+ // Один фоновый запрос за раз, с паузами на озвучку.
+ async function warm(){
+   if(!navigator.serviceWorker||!location.protocol.startsWith('http'))return;
+   await navigator.serviceWorker.ready;
+   if(!navigator.serviceWorker.controller)return;
+   const names=new Set(['tales-list',...stories.map(id=>'story-'+id)]);
+   for(const [id,pages] of Object.entries(tales))pages.forEach((n,i)=>{if(n)names.add(page(id,i));});
+   for(const cats of Object.values(games))for(const n of Object.values(cats))names.add('game-'+n);
+   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   for(const name of names){
+     while(navigator.onLine&&window.VOICE?.active())await wait(350);
+     if(!navigator.onLine)return;
+     try{const r=await fetch(url(name),{priority:'low'});if(r.ok)await r.arrayBuffer();}catch(e){}
+     await wait(180);
+   }
+ }
+ setTimeout(warm,25000);
+})();
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
