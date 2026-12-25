@@ -2986,6 +2986,406 @@ const STK={PAL,
 };
 window.STK=STK;})();
 
+/* ================== ЖИВЫЕ ИГРЫ ДЛЯ МАЛЫШЕЙ (v49) ==================
+   Правила игр и все фразы — прежние (под них записан голос). Новое — места, герои и движение.
+   Сцена: картинка 1024×1536; координаты героев в % от неё. На телефоне видно примерно от 14 до 86 % по ширине. */
+(function(){
+const PW=(()=&gt;{try{return window.parent!==window?window.parent:null;}catch(e){return null;}})();
+const TOP={arena:&#x27;eaabd3&#x27;,den:&#x27;4eaffd&#x27;,domik:&#x27;69b8fc&#x27;,ferma:&#x27;5baefc&#x27;,&#x27;gorod-figur&#x27;:&#x27;61a5fc&#x27;,kontsert:&#x27;70bcfd&#x27;,les:&#x27;e6c3f3&#x27;,noch:&#x27;0e1c4f&#x27;,&#x27;nochnoy-dom&#x27;:&#x27;07195d&#x27;,piknik:&#x27;8bbefc&#x27;,podvodny:&#x27;aaeaf1&#x27;,prud:&#x27;a8bbfc&#x27;,spalnya:&#x27;c5908b&#x27;,teatr:&#x27;fcad8f&#x27;,transport:&#x27;37a8fd&#x27;,utro:&#x27;f58fd4&#x27;,vannaya:&#x27;7db3dd&#x27;,vecher:&#x27;e57bb9&#x27;};
+const U=n=&gt;`art/m-${n}.webp?v=1`,BG=n=&gt;`bg/m-${n}.webp?v=1`;
+const CN=[&#x27;red&#x27;,&#x27;yellow&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;,&#x27;orange&#x27;,&#x27;violet&#x27;,&#x27;pink&#x27;];
+const cnOf=hex=&gt;CN[Math.max(0,COLORS.findIndex(c=&gt;c[0]===hex))];
+const css=`
+.lv{position:fixed;inset:0;overflow:hidden;z-index:2;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-family:Nunito,system-ui,sans-serif}
+.lv *{-webkit-tap-highlight-color:transparent}
+.lv-bl{position:absolute;inset:-30px;background-size:cover;background-position:center 60%;filter:blur(16px)}
+.lv-in{position:absolute}
+.lv-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.lv.flip .lv-bg{transform:scaleX(-1)}
+.lv-sp{position:absolute;transform:translate(-50%,-100%);transform-origin:0 0;padding:0;margin:0;border:0;background:none;display:block;cursor:pointer;font:inherit;color:#3A2F6B;container-type:inline-size}
+.lv-sp.st{pointer-events:none;cursor:default}
+.lv-im{display:block;width:100%;height:auto;pointer-events:none;transform-origin:50% 92%}
+.lv-em{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;font-size:70px;font-size:80cqw;line-height:1;pointer-events:none}
+.lv-sp.idle&gt;.lv-im{animation:lvIdle 3.2s ease-in-out infinite}.lv-sp.idle:nth-of-type(2n)&gt;.lv-im{animation-delay:-1.1s}.lv-sp.idle:nth-of-type(3n)&gt;.lv-im{animation-delay:-2s}
+.lv-sp.fly&gt;.lv-im{animation:lvFly 2.6s ease-in-out infinite}
+.hop&gt;.lv-im,.hop&gt;.lv-em{animation:lvHop .8s cubic-bezier(.3,.7,.4,1)!important}.shk&gt;.lv-im,.shk&gt;.lv-em{animation:lvShk .45s!important}
+.lv-in2&gt;.lv-im{animation:lvIn .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes lvIdle{50%{transform:scale(1.02,.975)}}@keyframes lvFly{50%{transform:translateY(-9%) rotate(3deg)}}
+@keyframes lvHop{15%{transform:scale(1.08,.88)}45%{transform:translateY(-22%) scale(.97,1.05)}75%{transform:scale(1.06,.93)}}
+@keyframes lvShk{20%,60%{transform:translateX(-6%) rotate(-4deg)}40%,80%{transform:translateX(6%) rotate(4deg)}}
+@keyframes lvIn{from{transform:scale(.3);opacity:0}}
+.lv-ask{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:8px;z-index:30;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);box-sizing:border-box;padding:7px 9px 7px 16px;border-radius:24px;background:#FFFDF5;border:3px solid #FFE9B0;box-shadow:0 5px 0 rgba(200,140,60,.35),0 10px 18px rgba(60,40,90,.16);font-weight:900;font-size:clamp(16px,4.7vw,25px);line-height:1.12;color:#3A2F6B;text-align:center}
+.lv-ask .lv-im{width:1.9em;height:1.9em;object-fit:contain;margin:-.3em 0}.lv-ask b{display:inline-flex;align-items:center;gap:4px;font-weight:900}
+.lv-ask button{flex:none;border:0;border-radius:50%;width:42px;height:42px;background:#FFE08A;box-shadow:0 3px 0 #E0A93E;cursor:pointer;padding:9px;color:#5B3A12}.lv-ask button:active{transform:translateY(2px);box-shadow:none}.lv-ask svg{display:block;width:100%;height:100%}
+.lv-pan{position:absolute;left:0;right:0;bottom:0;z-index:20;box-sizing:border-box;padding:10px 8px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:#FFF3DC;border-top:4px solid #FFE3A8;box-shadow:0 -6px 18px rgba(80,50,20,.14)}
+.lv-opts{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,3vw,24px);padding:0 10px;box-sizing:border-box;pointer-events:none}
+.lv-opts&gt;*{pointer-events:auto}
+.lv-card{position:relative;border:4px solid #FFF1BE;border-radius:28px;background:#FFFDF5;padding:6px;box-shadow:0 6px 0 #E8A95C,0 12px 20px rgba(70,45,20,.22);cursor:pointer;width:min(38vw,21vh,190px);box-sizing:border-box;font:900 clamp(15px,4.4vw,21px)/1.05 Nunito,system-ui,sans-serif;color:#3A2F6B;text-align:center;touch-action:none;container-type:inline-size}
+.lv-card.s{width:min(28vw,17.500vh,150px)}.lv-card.xs{width:clamp(64px,21vw,120px);border-radius:20px;padding:4px}
+.lv-card .lv-im{aspect-ratio:1;object-fit:contain}.lv-card&gt;span{display:block;padding:0 2px 5px}.lv-card&gt;.lv-em{display:flex}
+.lv-card.ok{border-color:#58CF86;box-shadow:0 6px 0 #2FA461,0 12px 20px rgba(30,120,70,.3)}.lv-card.R .lv-im{clip-path:inset(0 0 0 50%)}
+.lv-card.sh .lv-im{filter:brightness(0) opacity(.72)}
+.lv-nav{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:22;width:66px;height:66px;border-radius:50%;border:4px solid #FFF1BE;background:#FFC93C;box-shadow:0 5px 0 #D9962B,0 10px 18px rgba(60,40,20,.25);cursor:pointer;padding:15px;color:#6B3F0A}.lv-nav:active{transform:translateY(3px)}.lv-nav svg{display:block;width:100%;height:100%}
+.lv-fx{position:absolute;pointer-events:none;z-index:25}
+.lv-sel::before{content:&#x27;&#x27;;position:absolute;left:4%;right:4%;bottom:-3%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#FFF6B0,#FFD23F 60%,transparent);animation:lvGl 1s ease-in-out infinite alternate}@keyframes lvGl{to{transform:scale(1.18);opacity:.7}}
+.lv-drag{z-index:60!important;pointer-events:none!important;filter:drop-shadow(0 12px 10px rgba(40,20,60,.3))}
+.lv-back{transition:translate .3s ease}.lv-over{filter:brightness(1.08) drop-shadow(0 0 12px #FFE066)}
+.lv-pick{outline:5px solid #FFC93C;outline-offset:3px;border-radius:28px}
+.lv-gone{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+html body:has(.lv) :is(.label,#lbl):is(.label,#lbl){top:72px!important}
+/* транспорт */
+.lv-vb{width:min(17.4vw,86px);aspect-ratio:1;border-radius:22px;border:3px solid #FFF1BE;background:#fff;box-shadow:0 4px 0 #E8A95C;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;container-type:inline-size}.lv-vb.on{background:#FFE9A8}.lv-vb:active{transform:translateY(3px);box-shadow:none}.lv-vb .lv-im{height:100%;object-fit:contain}
+.lv-car{position:absolute;z-index:4;pointer-events:none;transform:translateY(-100%)}
+/* домик */
+.lv-dark{position:absolute;background:radial-gradient(circle at 50% 70%,#FFD98A,#B06A2E 55%,#5A3218)}
+.lv-door{perspective:900px}.lv-door .lv-im{transform-origin:3% 50%;transition:transform .7s cubic-bezier(.4,0,.3,1)}.lv-door.open .lv-im{transform:rotateY(-112deg)}
+/* ку-ку */
+.lv-hid{position:absolute;left:12%;bottom:4%;width:76%;transform:translateY(12%) scale(.55);opacity:0;transition:transform .5s cubic-bezier(.2,1.5,.4,1),opacity .15s}.lv-cv{position:relative}.open .lv-hid{transform:translateY(-52%);opacity:1}
+/* экран театра */
+.lv-half{position:absolute;inset:0}.lv-half.R{opacity:0;clip-path:inset(0 0 0 50%);transition:opacity .4s}.lv-half.L{clip-path:inset(0 50% 0 0)}.done .lv-half.R{opacity:1}
+.lv-gap{position:absolute;left:50%;top:5%;bottom:5%;right:3%;border:5px dashed #D9A56B;border-left:0;border-radius:0 44% 44% 0}.done .lv-gap{display:none}
+.lv-cards{position:absolute;left:0;right:0;top:86px;bottom:12px;z-index:10;display:grid;gap:12px;align-content:center;justify-content:center;grid-template-columns:repeat(2,min(40vw,24vh,210px))}
+.lv-flip{aspect-ratio:1;border:0;background:none;padding:0;position:relative;perspective:700px;cursor:pointer}.lv-flip i{position:absolute;inset:0;border-radius:26px;border:5px solid #FFF1BE;box-shadow:0 6px 0 #E8A95C,0 10px 18px rgba(70,45,20,.2);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8%;container-type:inline-size}
+.lv-flip .f{background:repeating-radial-gradient(circle at 50% 50%,#FFC46B 0 12%,#FFB24D 12% 24%)}.lv-flip .b{background:#FFFDF5;transform:rotateY(180deg)}.lv-flip.open .f{transform:rotateY(180deg)}.lv-flip.open .b{transform:none}.lv-flip.got .b{border-color:#58CF86;box-shadow:0 6px 0 #2FA461}.lv-flip .lv-im{height:100%;object-fit:contain}
+.lv-board{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:20px;background:#E7B26F;box-shadow:0 6px 14px rgba(90,50,20,.3);aspect-ratio:1;transform:translateX(-50%);box-sizing:border-box}
+.lv-slot{border-radius:12px;background-color:#FFF8E8;background-size:200% 200%;position:relative;overflow:hidden}.lv-slot::after{content:&#x27;&#x27;;position:absolute;inset:0;background:rgba(255,248,232,.76);transition:opacity .3s}.lv-slot.full::after{opacity:0}
+.lv-pc{width:min(20.5vw,14vh,120px);aspect-ratio:1;border:4px solid #FFF1BE;border-radius:18px;background-size:200% 200%;box-shadow:0 5px 0 #E8A95C,0 10px 16px rgba(70,45,20,.25);cursor:grab;touch-action:none;box-sizing:border-box;padding:0}
+/* окошки */
+.lv-win{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 40%,#3B3F8F,#1A1B52);cursor:pointer;overflow:hidden;transition:background .4s;container-type:inline-size}.lv-win .lv-im{width:86%;margin:12% auto 0;filter:brightness(.62) saturate(.8);transition:filter .3s}.lv-win.on{background:radial-gradient(circle at 50% 40%,#FFF8CF,#FFCB4F 75%)}.lv-win.on .lv-im{filter:none;margin-top:4%}
+.lv-win u{position:absolute;right:16%;top:12%;color:#fff;font:900 16px Nunito;font-size:17cqw;text-decoration:none;animation:lvZ 2.6s ease-in-out infinite}.lv-win.on u{display:none}@keyframes lvZ{from{opacity:0;transform:translateY(40%)}50%{opacity:.9}to{opacity:0;transform:translateY(-50%)}}
+/* купание */
+.lv-mud{position:absolute;width:18%;border:0;padding:0;background:none;cursor:pointer;z-index:3;transition:transform .35s,opacity .35s}.lv-mud::before{content:&#x27;&#x27;;position:absolute;inset:-18%}.lv-mud.gone{transform:translateY(60%) scale(.2);opacity:0;pointer-events:none}
+/* коврики */
+.lv-rug{position:absolute;transform:translate(-50%,-100%);aspect-ratio:1/.92;border-radius:24px;background-size:100% auto;box-shadow:inset 0 0 0 7px rgba(255,255,255,.6),inset 0 0 0 10px rgba(120,70,30,.12),0 10px 18px rgba(80,40,20,.28)}.lv-hole{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;background-color:#C98F6B;box-shadow:inset 0 7px 12px rgba(60,25,10,.5)}.lv-hole i{position:absolute;inset:0;border-radius:50%;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 0 3px rgba(255,255,255,.75)}.lv-hole.fill i{transform:scale(1.03)}
+.lv-patch{width:min(27vw,16.500vh,150px);aspect-ratio:1;border-radius:50%;border:5px solid #FFF8E2;background-size:300% 300%;box-shadow:0 6px 0 #E8A95C,0 12px 18px rgba(70,45,20,.25);cursor:pointer}
+/* пирамидка */
+.lv-pole{position:absolute;transform:translate(-50%,-100%);aspect-ratio:262/320}.lv-pole&gt;img{position:absolute;inset:0;width:100%;height:100%}.lv-rg{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .55s cubic-bezier(.35,1.25,.5,1)}.lv-rod{transition:clip-path .3s}.lv-bl2{position:absolute!important;inset:auto!important;left:50%!important;width:30%!important;height:auto!important;transform:translateX(-50%);animation:lvBl .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes lvBl{from{transform:translate(-50%,-160%)}}
+.lv-rb{border:0;background:none;padding:0;cursor:pointer}
+/* корзинки, тарелки */
+.lv-heap{position:absolute;left:13%;right:13%;bottom:47%;display:flex;justify-content:center;pointer-events:none}.lv-heap .lv-im{width:36%;margin:0 -2.5%;animation:lvIn .4s}
+.lv-pl{position:absolute;inset:0}.lv-pl .lv-im{position:absolute;transform:translate(-50%,-50%)}
+/* мальчик */
+.lv-z{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none;border-radius:50%;cursor:pointer}.lv-z.lit{box-shadow:0 0 0 4px #fff,0 0 0 9px #FFC93C,0 0 22px 8px rgba(255,215,90,.75);animation:lvLit .5s ease-in-out 2 alternate}@keyframes lvLit{to{transform:translate(-50%,-50%) scale(1.12)}}
+/* семья */
+.lv-fam{position:absolute;left:0;right:0;top:78px;bottom:56px;z-index:10;display:grid;grid-template-columns:repeat(3,min(29vw,17.5vh,190px));gap:clamp(8px,1.6vh,16px) clamp(8px,3vw,18px);align-content:center;justify-content:center}
+.lv-fr{position:relative;border:5px solid #D99A55;border-radius:22px;background:linear-gradient(#FFF1CF,#FFD9A8);padding:0;box-shadow:inset 0 0 0 3px #F3C27F,0 6px 0 #B97838,0 10px 16px rgba(80,45,20,.25);cursor:pointer;font:900 clamp(13px,3.9vw,19px)/1 Nunito,system-ui,sans-serif;color:#5A3517;overflow:visible;container-type:inline-size}.lv-fr .bx{display:block;aspect-ratio:1/.92;overflow:hidden;border-radius:14px 14px 0 0}.lv-fr .lv-im{height:100%;object-fit:contain;object-position:bottom}.lv-fr img.ph{width:100%;height:100%;object-fit:cover;display:block}.lv-fr .nm{display:block;background:#FFF8E8;border-radius:0 0 14px 14px;padding:6px 2px 7px}.lv-fr .cam{position:absolute;right:-7px;top:-9px;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid #F3C27F;box-sizing:border-box;padding:5px;color:#8A5A2B;opacity:.9}.lv-fr .cam svg{display:block;width:100%;height:100%;pointer-events:none}
+.lv-fr.wave .bx .lv-im{animation:lvWave .9s ease-in-out}@keyframes lvWave{20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg)}}
+.lv-note{position:absolute;left:10px;right:10px;bottom:8px;z-index:11;text-align:center;font:700 clamp(11px,3vw,14px)/1.2 Nunito,system-ui,sans-serif;color:#5A4A2E;background:#FFFDF5CC;border-radius:14px;padding:6px 10px}
+/* день и ночь */
+.lv-ph{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.1s}.lv-ph.on{opacity:1}.lv-pb{width:min(20vw,92px);aspect-ratio:1;border-radius:24px;border:5px solid #FFF8E2;background-size:330% auto;box-shadow:0 5px 0 #E8A95C;cursor:pointer;padding:0}.lv-pb.on{border-color:#FFC93C;transform:translateY(-6px) scale(1.06)}
+/* кроватки */
+.lv-crib .an{position:absolute;left:8%;width:84%;bottom:35%;transition:none}.lv-crib .fr{position:absolute;left:0;bottom:0;clip-path:inset(36% 0 0 0)}.lv-crib .bk{position:relative}.lv-crib .bl{position:absolute;left:7%;width:86%;bottom:-9%;clip-path:inset(12% 0 0 0);opacity:0;transform:translateY(-60%);transition:all .5s}.lv-crib.zz .bl{opacity:1;transform:none}.lv-crib.zz .an{bottom:39%;left:2%;width:96%}.lv-crib.hop&gt;.bk{animation:none!important}
+.lv-night{position:absolute;inset:0;background:#141A55;opacity:0;transition:opacity 1.6s;pointer-events:none;z-index:15}
+/* пузыри */
+.lv-bub{position:absolute;bottom:0;border:0;background:none;padding:0;cursor:pointer;animation:lvRise linear forwards;z-index:6;will-change:transform}@keyframes lvRise{from{transform:translateY(110%)}to{transform:translateY(calc(-100vh - 110%))}}.lv-bub .lv-im{animation:lvSway 2.6s ease-in-out infinite alternate}@keyframes lvSway{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+/* ксилофон */
+.lv-keys{align-items:stretch;flex-wrap:nowrap;gap:5px;height:clamp(150px,27vh,250px);background:linear-gradient(#E9B473,#C98B49);border-top-color:#F6CF96}.lv-key{flex:1;border:0;border-radius:14px;align-self:center;position:relative;cursor:pointer;box-shadow:inset 0 5px 0 rgba(255,255,255,.4),inset 0 -8px 0 rgba(0,0,0,.14),0 5px 8px rgba(80,40,10,.35);touch-action:none;min-width:0}.lv-key::before,.lv-key::after{content:&#x27;&#x27;;position:absolute;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#B9BCC9)}.lv-key::before{top:12px}.lv-key::after{bottom:16px}.lv-key.hit{filter:brightness(1.18);transform:translateY(4px)}
+.lv-note2{position:absolute;z-index:25;font:900 44px Nunito;color:#fff;-webkit-text-stroke:2px #F08A24;pointer-events:none;animation:lvNt 1.1s ease-out forwards}@keyframes lvNt{to{transform:translateY(-110px) rotate(14deg);opacity:0}}
+/* рисование */
+.lv-paper{position:absolute;left:12px;right:12px;top:12px;border:12px solid #D99A55;border-radius:22px;background:#FFFEFA;box-shadow:inset 0 0 0 4px #F3C27F,0 8px 0 #B97838,0 14px 20px rgba(80,45,20,.25);box-sizing:border-box;overflow:hidden;max-width:900px;margin:0 auto}.lv-paper canvas#paint{border:0!important;border-radius:10px!important;box-shadow:none!important;margin:0!important;max-width:none!important;width:100%;height:100%;display:block;touch-action:none}
+.lv-cr{width:min(16.6vw,84px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;transition:transform .2s;container-type:inline-size}.lv-cr.on{transform:translateY(-12px) scale(1.16)}
+@media (prefers-reduced-motion:reduce){.lv-sp&gt;.lv-im,.lv-bub .lv-im,.lv-win u{animation:none!important}}
+`;
+const st=document.createElement(&#x27;style&#x27;);st.textContent=css;document.head.appendChild(st);
+const I={say:&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;&gt;&lt;path d=&quot;M4 9v6h4l5 4.5v-15L8 9z&quot;/&gt;&lt;path d=&quot;M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,next:&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M4 12h15M13 5l7 7-7 7&quot;/&gt;&lt;/svg&gt;&#x27;,cam:&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;&gt;&lt;path d=&quot;M9 4l-1.6 2.5H4A2 2 0 0 0 2 8.500V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.500a2 2 0 0 0-2-2h-3.400L15 4z&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;13&quot; r=&quot;4&quot; fill=&quot;#fff&quot;/&gt;&lt;/svg&gt;&#x27;};
+window.lvBad=(i,e)=&gt;{const s=document.createElement(&#x27;span&#x27;);s.className=&#x27;lv-em&#x27;;s.textContent=e;i.replaceWith(s);};
+const im=(n,e=&#x27;&#x27;,c=&#x27;&#x27;)=&gt;`&lt;img class=&quot;lv-im ${c}&quot; src=&quot;${U(n)}&quot; alt=&quot;&quot; draggable=&quot;false&quot; onerror=&quot;${e?`lvBad(this,&#x27;${e}&#x27;)`:&#x27;this.style.visibility=\&#x27;hidden\&#x27;&#x27;}&quot;&gt;`;
+const sp=(n,x,y,w,o={})=&gt;`&lt;${o.st||o.d?&#x27;div&#x27;:&#x27;button type=&quot;button&quot;&#x27;} class=&quot;lv-sp ${o.c||&#x27;&#x27;}${o.st?&#x27; st&#x27;:&#x27;&#x27;}&quot; style=&quot;left:${x}%;top:${y}%;width:${w}%;z-index:${o.z||Math.round(y)};${o.s||&#x27;&#x27;}&quot; ${o.a||&#x27;&#x27;}&gt;${o.h||im(n,o.e||&#x27;&#x27;)}&lt;/${o.st||o.d?&#x27;div&#x27;:&#x27;button&#x27;}&gt;`;
+const swap=(el,n)=&gt;{const i=el&amp;&amp;(el.matches&amp;&amp;el.matches(&#x27;img&#x27;)?el:el.querySelector(&#x27;.lv-im&#x27;));if(i)i.src=U(n);};
+const pre=a=&gt;a.forEach(n=&gt;{const i=new Image();i.src=U(n);});
+const again=(el,c,ms)=&gt;{if(!el)return;el.classList.remove(&#x27;hop&#x27;,&#x27;shk&#x27;);void el.offsetWidth;el.classList.add(c);setTimeout(()=&gt;el.classList.remove(c),ms||820);};
+const hop=el=&gt;again(el,&#x27;hop&#x27;),shk=el=&gt;again(el,&#x27;shk&#x27;,460);
+const later=(f,ms)=&gt;timers.push(setTimeout(f,ms));
+const Q=s=&gt;app.querySelector(s),QA=s=&gt;[...app.querySelectorAll(s)];
+const praise=()=&gt;rnd([&#x27;Молодец!&#x27;,&#x27;Умница!&#x27;,&#x27;Правильно!&#x27;,&#x27;Отлично!&#x27;,&#x27;Здорово!&#x27;]);
+const finish=msg=&gt;{play(&#x27;yay&#x27;);confetti();speak(msg);later(home,3600);};
+let onSize=null;
+function sky(c){try{PW&amp;&amp;PW.NAVSCENE&amp;&amp;PW.NAVSCENE(window.frameElement,c);}catch(e){}}
+/* сцена: фон + герои; panel — полоса снизу (под неё сцена поднимается) */
+function stage(bg,html,o={}){
+ const src=bg.startsWith(&#x27;/&#x27;)?`bg/${bg.slice(1)}.webp?v=1`:BG(bg);
+ app.innerHTML=`&lt;div class=&quot;lv ${o.c||&#x27;&#x27;}&quot; style=&quot;background:#${TOP[bg]||&#x27;e2ead2&#x27;}&quot;&gt;&lt;div class=&quot;lv-bl&quot; style=&quot;background-image:url(${src})&quot;&gt;&lt;/div&gt;&lt;div class=&quot;lv-in&quot;&gt;&lt;img class=&quot;lv-bg&quot; src=&quot;${src}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot; style=&quot;z-index:${o.bz||0}&quot;&gt;${html}&lt;/div&gt;${o.over||&#x27;&#x27;}&lt;/div&gt;`;
+ sky(&#x27;#&#x27;+(o.top||TOP[bg]||(bg===&#x27;/game-art&#x27;?&#x27;dfe6d3&#x27;:&#x27;e2ead2&#x27;)));
+ size();requestAnimationFrame(size);
+}
+function size(){const L=Q(&#x27;.lv&#x27;);if(!L)return;const p=L.querySelector(&#x27;.lv-pan&#x27;),W=L.clientWidth,H=L.clientHeight-(p?p.offsetHeight:0),i=L.querySelector(&#x27;.lv-in&#x27;);if(!W||H&lt;50)return;
+ const s=W/H&gt;.8?H/1536:Math.max(W/1024,H/1536),w=1024*s,h=1536*s;i.style.cssText=`width:${w}px;height:${h}px;left:${(W-w)/2}px;top:${H-h}px`;L.querySelector(&#x27;.lv-bl&#x27;).style.display=w&lt;W?&#x27;&#x27;:&#x27;none&#x27;;if(onSize)onSize(W,H);}
+addEventListener(&#x27;resize&#x27;,()=&gt;{if(Q(&#x27;.lv&#x27;))size();});
+const ask=(q,say,pic)=&gt;{const L=Q(&#x27;.lv&#x27;);const o=L.querySelector(&#x27;.lv-ask&#x27;);if(o)o.remove();L.insertAdjacentHTML(&#x27;beforeend&#x27;,`&lt;div class=&quot;lv-ask&quot;&gt;&lt;span&gt;${q}&lt;/span&gt;${say===null?&#x27;&#x27;:`&lt;button type=&quot;button&quot; aria-label=&quot;${L0(&#x27;Повторить&#x27;,&#x27;Қайтала&#x27;)}&quot;&gt;${I.say}&lt;/button&gt;`}&lt;/div&gt;`);
+ if(say!==null){const f=()=&gt;speak(say||q);L.querySelector(&#x27;.lv-ask button&#x27;).onclick=f;f();}};
+const L0=(a,b)=&gt;L(a,b);
+/* искры, пузырьки, сердечки */
+function burst(el,n,k=6){const Lv=Q(&#x27;.lv&#x27;);if(!Lv||!el)return;const r=el.getBoundingClientRect(),b=Lv.getBoundingClientRect();for(let i=0;i&lt;k;i++){const d=document.createElement(&#x27;img&#x27;);d.src=U(n);d.className=&#x27;lv-fx&#x27;;const s=18+Math.random()*22,a=i/k*6.28+Math.random();d.style.cssText=`width:${s}px;left:${r.left-b.left+r.width/2-s/2}px;top:${r.top-b.top+r.height/2-s/2}px`;Lv.appendChild(d);
+  if(d.animate)d.animate([{transform:&#x27;scale(.3)&#x27;,opacity:1},{transform:`translate(${Math.cos(a)*r.width*.6}px,${Math.sin(a)*r.height*.5-30}px) scale(1) rotate(60deg)`,opacity:0}],{duration:900+Math.random()*300,easing:&#x27;ease-out&#x27;,fill:&#x27;forwards&#x27;});setTimeout(()=&gt;d.remove(),1250);}}
+/* перетаскивание: можно тащить или нажать на предмет, а потом на место */
+let pick=null;
+function drag(el,zones,drop,o={}){let s=null,mv=false;const zs=()=&gt;zones.filter(z=&gt;z.isConnected);
+ const hit=(x,y)=&gt;{let b=null,bd=1e9;zs().forEach(z=&gt;{const r=z.getBoundingClientRect(),m=Math.min(36,r.width*.2);if(x&gt;r.left-m&amp;&amp;x&lt;r.right+m&amp;&amp;y&gt;r.top-m&amp;&amp;y&lt;r.bottom+m){const d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(d&lt;bd){bd=d;b=z;}}});return b;};
+ const back=()=&gt;{el.classList.remove(&#x27;lv-drag&#x27;);el.classList.add(&#x27;lv-back&#x27;);el.style.translate=&#x27;&#x27;;setTimeout(()=&gt;el.classList.remove(&#x27;lv-back&#x27;),320);};
+ el.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{if(el.dataset.off)return;s={x:e.clientX,y:e.clientY};mv=false;try{el.setPointerCapture(e.pointerId);}catch(_){}});
+ el.addEventListener(&#x27;pointermove&#x27;,e=&gt;{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!mv&amp;&amp;Math.hypot(dx,dy)&gt;7){mv=true;el.classList.add(&#x27;lv-drag&#x27;);o.down&amp;&amp;o.down();}if(mv){el.style.translate=`${dx}px ${dy}px`;const h=hit(e.clientX,e.clientY);zs().forEach(z=&gt;z.classList.toggle(&#x27;lv-over&#x27;,z===h));}});
+ const up=e=&gt;{if(!s)return;s=null;zs().forEach(z=&gt;z.classList.remove(&#x27;lv-over&#x27;));if(mv){const z=e.type===&#x27;pointerup&#x27;?hit(e.clientX,e.clientY):null;const ok=z?drop(z):false;if(ok){el.classList.remove(&#x27;lv-drag&#x27;);if(!el.dataset.fly)el.style.translate=&#x27;&#x27;;}else{back();o.up&amp;&amp;o.up();}}
+  else{if(o.tap)o.tap();const was=pick&amp;&amp;pick.el===el;if(pick)pick.el.classList.remove(&#x27;lv-pick&#x27;);pick=null;if(!was){pick={el,drop};el.classList.add(&#x27;lv-pick&#x27;);}}};
+ el.addEventListener(&#x27;pointerup&#x27;,up);el.addEventListener(&#x27;pointercancel&#x27;,up);}
+const zone=z=&gt;z.addEventListener(&#x27;click&#x27;,()=&gt;{if(!pick||!pick.el.isConnected)return;const p=pick;pick=null;p.el.classList.remove(&#x27;lv-pick&#x27;);p.drop(z);});
+/* имена картинок */
+const AN=a=&gt;a[3];                                            // ключ зверя: cat, dog…
+const FN=[&#x27;apple&#x27;,&#x27;banana&#x27;,&#x27;pear&#x27;,&#x27;strawberry&#x27;,&#x27;orange&#x27;,&#x27;melon&#x27;,&#x27;carrot&#x27;,&#x27;cucumber&#x27;,&#x27;tomato&#x27;,&#x27;grape&#x27;,&#x27;cookie&#x27;,&#x27;milk&#x27;];
+const EM={&#x27;🍎&#x27;:&#x27;apple&#x27;,&#x27;🍌&#x27;:&#x27;banana&#x27;,&#x27;🍐&#x27;:&#x27;pear&#x27;,&#x27;🍓&#x27;:&#x27;strawberry&#x27;,&#x27;🍊&#x27;:&#x27;orange&#x27;,&#x27;🍉&#x27;:&#x27;melon&#x27;,&#x27;🥕&#x27;:&#x27;carrot&#x27;,&#x27;🥒&#x27;:&#x27;cucumber&#x27;,&#x27;🍅&#x27;:&#x27;tomato&#x27;,&#x27;🍇&#x27;:&#x27;grape&#x27;,&#x27;🍪&#x27;:&#x27;cookie&#x27;,&#x27;🥛&#x27;:&#x27;milk&#x27;,&#x27;🧀&#x27;:&#x27;cheese&#x27;,&#x27;🌹&#x27;:&#x27;rose&#x27;,&#x27;🍒&#x27;:&#x27;cherry&#x27;,&#x27;🚗&#x27;:&#x27;car&#x27;,&#x27;🎈&#x27;:&#x27;balloon&#x27;,&#x27;⭐&#x27;:&#x27;star&#x27;,&#x27;🌻&#x27;:&#x27;sunflower&#x27;,&#x27;🐥&#x27;:&#x27;chick-1&#x27;,&#x27;🍋&#x27;:&#x27;lemon&#x27;,&#x27;🐸&#x27;:&#x27;frog-1&#x27;,&#x27;🍏&#x27;:&#x27;greenapple&#x27;,&#x27;🌲&#x27;:&#x27;fir&#x27;,&#x27;🥦&#x27;:&#x27;broccoli&#x27;,&#x27;🦖&#x27;:&#x27;dino&#x27;,&#x27;🐳&#x27;:&#x27;whale&#x27;,&#x27;🧢&#x27;:&#x27;cap&#x27;,&#x27;💧&#x27;:&#x27;drop&#x27;,&#x27;🫐&#x27;:&#x27;blueberry&#x27;,&#x27;👖&#x27;:&#x27;jeans&#x27;,&#x27;🦋&#x27;:&#x27;butterfly&#x27;,&#x27;🐟&#x27;:&#x27;fish&#x27;,&#x27;🌸&#x27;:&#x27;flower&#x27;};
+const PICS=[...ANIMALS.map(a=&gt;({e:a[0],n:a[1],s:a[3],p:a[3]+&#x27;-1&#x27;,a:1})),...FOOD.slice(0,10).map((f,i)=&gt;({e:f[0],n:f[1],p:FN[i]})),...TRANSPORT.slice(0,6).map(t=&gt;({e:t[0],n:t[1],s:t[3],p:t[3]}))];
+const sayPic=p=&gt;{const R=RS();if(p.s&amp;&amp;R&amp;&amp;R.has(p.s)&amp;&amp;soundOn){play(p.s);speak(`Это ${p.n.toLowerCase()}!`,sdl(p.s,900));}else speak(`Это ${p.n.toLowerCase()}!`);};
+/* герой поёт и подпрыгивает, потом снова спокоен */
+const sing=(el,k,ms=1900)=&gt;{swap(el,k+&#x27;-2&#x27;);hop(el);clearTimeout(el._t);el._t=setTimeout(()=&gt;{if(el.isConnected)swap(el,k+&#x27;-1&#x27;);},ms);};
+
+/* ---------- 1. Кто как говорит ---------- */
+const PLACES=[[&#x27;ferma&#x27;,[[&#x27;sheep&#x27;,34,53.5,23],[&#x27;goat&#x27;,65,53.5,22],[&#x27;horse&#x27;,32,70.5,29],[&#x27;pig&#x27;,68,70,27],[&#x27;cow&#x27;,33,92,36],[&#x27;rooster&#x27;,68,88,28]]],
+ [&#x27;prud&#x27;,[[&#x27;cat&#x27;,54,44,21],[&#x27;bee&#x27;,28,45,19,&#x27;fly&#x27;],[&#x27;frog&#x27;,73,71.5,27],[&#x27;duck&#x27;,30,65.5,26],[&#x27;dog&#x27;,36,92,37]]],
+ [&#x27;les&#x27;,[[&#x27;bird&#x27;,47,35,20],[&#x27;owl&#x27;,70,36.5,22],[&#x27;mouse&#x27;,29,72,21],[&#x27;lion&#x27;,58,92,42]]]];
+let place=0;
+function animals(go){reset();if(typeof go!==&#x27;number&#x27;)place=0;const [bg,A]=PLACES[place];const by=k=&gt;ANIMALS.find(a=&gt;a[3]===k);
+ stage(bg,A.map(([k,x,y,w,c])=&gt;sp(k+&#x27;-1&#x27;,x,y,w,{a:`data-k=&quot;${k}&quot; aria-label=&quot;${by(k)[1]}&quot;`,e:by(k)[0],c:c||&#x27;idle&#x27;})).join(&#x27;&#x27;),{over:`&lt;button type=&quot;button&quot; class=&quot;lv-nav&quot; aria-label=&quot;${L(&#x27;Дальше&#x27;,&#x27;Әрі қарай&#x27;)}&quot;&gt;${I.next}&lt;/button&gt;`});
+ pre(A.map(a=&gt;a[0]+&#x27;-2&#x27;));
+ QA(&#x27;[data-k]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const a=by(b.dataset.k);sing(b,a[3],2600);burst(b,&#x27;star&#x27;,5);play(a[3]);label(a[2]);speak(L(`${a[1]} говорит: ${a[2]}!`,`${a[1]}: ${a[2]}!`),sdl(a[3],900));});
+ Q(&#x27;.lv-nav&#x27;).onclick=()=&gt;{play(&#x27;pop&#x27;);place=(place+1)%PLACES.length;animals(place);};
+ speak(L(&#x27;Нажми на зверюшку!&#x27;,&#x27;Жануарды бас!&#x27;));}
+
+/* ---------- 2. Мамы и малыши ---------- */
+function moms(){reset();
+ const P=[[&#x27;cow-1&#x27;,&#x27;calf&#x27;,&#x27;коровка&#x27;,&#x27;телёнок&#x27;,&#x27;сиыр&#x27;,&#x27;бұзау&#x27;,&#x27;cow&#x27;,&#x27;🐄&#x27;,&#x27;🐮&#x27;],[&#x27;hen&#x27;,&#x27;chick-1&#x27;,&#x27;курочка&#x27;,&#x27;цыплёнок&#x27;,&#x27;тауық&#x27;,&#x27;балапан&#x27;,&#x27;rooster&#x27;,&#x27;🐔&#x27;,&#x27;🐥&#x27;],[&#x27;cat-1&#x27;,&#x27;kitten&#x27;,&#x27;кошка&#x27;,&#x27;котёнок&#x27;,&#x27;мысық&#x27;,&#x27;мысық баласы&#x27;,&#x27;cat&#x27;,&#x27;🐈&#x27;,&#x27;🐱&#x27;],[&#x27;dog-1&#x27;,&#x27;puppy&#x27;,&#x27;собачка&#x27;,&#x27;щенок&#x27;,&#x27;ит&#x27;,&#x27;күшік&#x27;,&#x27;dog&#x27;,&#x27;🐕&#x27;,&#x27;🐶&#x27;],[&#x27;sheep-1&#x27;,&#x27;lamb&#x27;,&#x27;овечка&#x27;,&#x27;ягнёнок&#x27;,&#x27;қой&#x27;,&#x27;қозы&#x27;,&#x27;sheep&#x27;,&#x27;🐑&#x27;,&#x27;🐏&#x27;],[&#x27;duck-1&#x27;,&#x27;duckling&#x27;,&#x27;уточка&#x27;,&#x27;утёнок&#x27;,&#x27;үйрек&#x27;,&#x27;балапан&#x27;,&#x27;duck&#x27;,&#x27;🦆&#x27;,&#x27;🐣&#x27;]];
+ const HG={cow:&#x27;hug-cow&#x27;,rooster:&#x27;hug-hen&#x27;,cat:&#x27;hug-cat&#x27;,dog:&#x27;hug-dog&#x27;,sheep:&#x27;hug-sheep&#x27;,duck:&#x27;hug-duck&#x27;};
+ const nb=rnd([&#x27;hen&#x27;,&#x27;duck-1&#x27;]);const pk=shuffle(P.filter(p=&gt;p[0]!==nb)).slice(0,3).map(p=&gt;({m:p[0],b:p[1],mn:L(p[2],p[4]),bn:L(p[3],p[5]),s:p[6],em:p[7],eb:p[8]}));let mom=null,left=3;const X=[27,50,73];
+ stage(&#x27;ferma&#x27;,pk.map((p,i)=&gt;sp(p.m,X[i],68-(i===1?3:0),27,{a:`data-m=&quot;${i}&quot; aria-label=&quot;${p.mn}&quot;`,e:p.em,c:&#x27;idle&#x27;})).join(&#x27;&#x27;)+shuffle([0,1,2]).map((i,j)=&gt;sp(pk[i].b,X[j],91,20,{a:`data-b=&quot;${i}&quot; aria-label=&quot;${pk[i].bn}&quot;`,e:pk[i].eb})).join(&#x27;&#x27;));
+ pre(pk.map(p=&gt;HG[p.s]));ask(L(&#x27;Найди маму!&#x27;,&#x27;Анасын тап!&#x27;),L(&#x27;Нажми на маму, а потом на её малыша!&#x27;,&#x27;Анасын бас, сосын оның баласын бас!&#x27;));
+ QA(&#x27;[data-m]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(b.dataset.ok){hop(b);return;}QA(&#x27;.lv-sel&#x27;).forEach(x=&gt;x.classList.remove(&#x27;lv-sel&#x27;));mom=+b.dataset.m;b.classList.add(&#x27;lv-sel&#x27;);hop(b);const p=pk[mom];play(p.s);speak(L(`Это ${p.mn}. Где её малыш?`,`Бұл — ${p.mn}. Оның баласы қайда?`),700);});
+ QA(&#x27;[data-b]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const i=+b.dataset.b,p=pk[i];hop(b);
+  if(mom===null){speak(L(`Это ${p.bn}. Найди его маму!`,`Бұл — ${p.bn}. Анасын тап!`));return;}
+  if(i===mom){const mb=Q(`[data-m=&quot;${i}&quot;]`);mb.classList.remove(&#x27;lv-sel&#x27;);mb.dataset.ok=1;play(&#x27;yay&#x27;);label(`${p.mn} + ${p.bn}`);
+   const a=b.getBoundingClientRect(),c=mb.getBoundingClientRect();b.style.pointerEvents=&#x27;none&#x27;;b.style.transition=&#x27;translate .5s ease-in&#x27;;b.style.translate=`${c.left+c.width/2-a.left-a.width/2}px ${c.bottom-a.bottom}px`;
+   later(()=&gt;{b.remove();swap(mb,HG[p.s]);mb.style.width=&#x27;33%&#x27;;mb.classList.remove(&#x27;idle&#x27;);mb.classList.add(&#x27;lv-in2&#x27;);burst(mb,&#x27;star&#x27;,8);},480);
+   speak(L(`Ура! Мама ${p.mn} и малыш ${p.bn}!`,`Ура! Анасы — ${p.mn}, баласы — ${p.bn}!`),200);mom=null;left--;if(!left){later(confetti,700);later(moms,4300);}}
+  else{shk(b);speak(L(&#x27;Нет, это не её малыш.&#x27;,&#x27;Жоқ, бұл оның баласы емес.&#x27;));}});}
+
+/* ---------- 3. Транспорт ---------- */
+function transport(){reset();const LN={car:[70,38],bus:[70,44],fire:[70,46],amb:[70,42],bike:[70,30],tractor:[70,36],train:[50.4,46],plane:[24,34],heli:[34,30],ship:[90,42]};
+ stage(&#x27;transport&#x27;,sp(&#x27;sun&#x27;,79,27,15,{st:1,z:1})+`&lt;div class=&quot;lv-car&quot; id=&quot;lvc&quot;&gt;&lt;/div&gt;`,{over:`&lt;div class=&quot;lv-pan&quot;&gt;${TRANSPORT.map((a,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-vb&quot; data-i=&quot;${i}&quot; aria-label=&quot;${a[1]}&quot;&gt;${im(a[3],a[0])}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+ const c=Q(&#x27;#lvc&#x27;);let an=null;ask(L(&#x27;Нажми на кнопку!&#x27;,&#x27;Батырманы бас!&#x27;),null);
+ QA(&#x27;.lv-vb&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const a=TRANSPORT[+b.dataset.i],[y,w]=LN[a[3]];QA(&#x27;.lv-vb&#x27;).forEach(x=&gt;x.classList.toggle(&#x27;on&#x27;,x===b));if(an)an.cancel();
+  c.innerHTML=im(a[3],a[0]);c.style.cssText=`top:${y}%;width:${w}%;left:0`;const B=Q(&#x27;.lv&#x27;).getBoundingClientRect(),R=Q(&#x27;.lv-in&#x27;).getBoundingClientRect(),W=R.width*w/100,from=B.left-R.left-W,to=B.right-R.left,mid=from+(to-from)*.5,fl=[&#x27;plane&#x27;,&#x27;heli&#x27;].includes(a[3])?-26:0;
+  const T=(x,u,r)=&gt;({transform:`translate(${x}px,calc(-100% + ${u}px)) rotate(${r}deg)`});
+  if(c.animate&amp;&amp;!matchMedia(&#x27;(prefers-reduced-motion:reduce)&#x27;).matches)an=c.animate([T(from,0,0),{...T(mid*.94,fl,a[3]===&#x27;ship&#x27;?-3:0),offset:.4},{...T(mid,fl,a[3]===&#x27;ship&#x27;?3:0),offset:.62},T(to,fl*2,0)],{duration:5200,easing:&#x27;ease-in-out&#x27;,fill:&#x27;both&#x27;});else c.style.transform=`translate(${mid}px,-100%)`;
+  Q(&#x27;.lv-ask span&#x27;).textContent=`${a[1]}: ${a[2]}!`;play(a[3]);speak(`${a[1]}: ${a[2]}!`,sdl(a[3],[&#x27;plane&#x27;,&#x27;fire&#x27;,&#x27;amb&#x27;].includes(a[3])?1800:900));});
+ speak(L(&#x27;Нажми на машинку!&#x27;,&#x27;Көлікті бас!&#x27;));}
+
+/* ---------- 4. Тук-тук, кто там? ---------- */
+function whoThere(){reset();const pk=shuffle(ANIMALS.filter(a=&gt;![&#x27;bee&#x27;,&#x27;mouse&#x27;,&#x27;owl&#x27;].includes(a[3]))).slice(0,2),t=rnd(pk);let open=false;
+ stage(&#x27;domik&#x27;,`&lt;div class=&quot;lv-dark&quot; style=&quot;left:29%;top:56.5%;width:42%;height:29%;z-index:0&quot;&gt;&lt;/div&gt;${sp(t[3]+&#x27;-1&#x27;,50,84.3,29,{st:1,z:1,e:t[0],a:&#x27;id=&quot;lvw&quot;&#x27;})}${sp(&#x27;door&#x27;,49.8,85.4,45,{z:3,c:&#x27;lv-door&#x27;,a:`id=&quot;lvd&quot; aria-label=&quot;${L(&#x27;Дверь&#x27;,&#x27;Есік&#x27;)}&quot;`})}`,{bz:2,over:`&lt;div class=&quot;lv-opts&quot; style=&quot;visibility:hidden&quot;&gt;${pk.map((a,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-card s&quot; data-i=&quot;${i}&quot;&gt;${im(a[3]+&#x27;-1&#x27;,a[0])}&lt;span&gt;${a[1]}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+ pre([t[3]+&#x27;-2&#x27;]);ask(L(&#x27;Тук-тук! Кто там?&#x27;,&#x27;Тық-тық! Кім бар?&#x27;),L(&#x27;Тук-тук! Нажми на дверь!&#x27;,&#x27;Тық-тық! Есікті бас!&#x27;));
+ const knock=()=&gt;{if(soundOn)[0,.22,.44].forEach(x=&gt;noise(x,.08,.5,[&#x27;lowpass&#x27;,300]));},D=Q(&#x27;#lvd&#x27;);
+ D.onclick=()=&gt;{if(open){whoThere();return;}knock();again(D,&#x27;shk&#x27;,460);setTimeout(()=&gt;play(t[3]),700);speak(L(&#x27;Кто там?&#x27;,&#x27;Кім бар?&#x27;),1900);Q(&#x27;.lv-opts&#x27;).style.visibility=&#x27;&#x27;;};
+ QA(&#x27;.lv-card&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const a=pk[+b.dataset.i];if(open)return;
+  if(a===t){open=true;b.classList.add(&#x27;ok&#x27;);D.classList.add(&#x27;open&#x27;);play(&#x27;yay&#x27;);confetti();label(t[1]+&#x27;!&#x27;);later(()=&gt;sing(Q(&#x27;#lvw&#x27;),t[3],3200),450);speak(L(`Это ${t[1].toLowerCase()}! ${t[1]} говорит: ${t[2]}!`,`Бұл — ${t[1].toLowerCase()}! ${t[1]}: ${t[2]}!`),300);later(whoThere,4600);}
+  else{shk(b);play(a[3]);speak(L(`Это ${a[1].toLowerCase()}, говорит ${a[2]}. А кто за дверью?`,`Бұл — ${a[1].toLowerCase()}: ${a[2]}. Ал есік артында кім?`),sdl(a[3],800));}});}
+
+/* ---------- 5. Ку-ку! ---------- */
+function peek(){reset();const C=[[&#x27;tree&#x27;,&#x27;🌳&#x27;,31,54,23],[&#x27;gift&#x27;,&#x27;🎁&#x27;,68,54,20],[&#x27;tulips&#x27;,&#x27;🌷&#x27;,31,73,26],[&#x27;basket&#x27;,&#x27;🧺&#x27;,69,73,24],[&#x27;bucket&#x27;,&#x27;🪣&#x27;,32,95,26],[&#x27;cloud&#x27;,&#x27;☁️&#x27;,68,94,31]],pk=shuffle(ANIMALS).slice(0,6);
+ stage(&#x27;ferma&#x27;,C.map(([n,e,x,y,w],i)=&gt;sp(&#x27;&#x27;,x,y,w,{a:`data-i=&quot;${i}&quot;`,h:`&lt;span class=&quot;lv-hid&quot;&gt;${im(pk[i][3]+&#x27;-1&#x27;,pk[i][0])}&lt;/span&gt;${im(n,e,&#x27;lv-cv&#x27;)}`})).join(&#x27;&#x27;));
+ pre(pk.map(a=&gt;a[3]+&#x27;-2&#x27;));ask(L(&#x27;Кто спрятался?&#x27;,&#x27;Кім жасырынды?&#x27;),L(&#x27;Кто спрятался? Нажми!&#x27;,&#x27;Кім жасырынды? Бас!&#x27;));
+ QA(&#x27;[data-i]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const a=pk[+b.dataset.i],o=b.classList.toggle(&#x27;open&#x27;),h=b.querySelector(&#x27;.lv-hid&#x27;);if(o){swap(h,a[3]+&#x27;-2&#x27;);burst(b,&#x27;star&#x27;,5);play(a[3]);speak(L(`Ку-ку! Это ${a[1].toLowerCase()}!`,`Ку-ку! Бұл — ${a[1].toLowerCase()}!`),sdl(a[3],800));}else play(&#x27;pop&#x27;);});}
+
+/* ---------- театр: половинки и тени ---------- */
+function halves(){reset();let r=0;const R=5;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Все картинки собраны! Ты молодец!&#x27;);const [t,o]=shuffle(PICS).slice(0,2),op=shuffle([t,o]);
+  stage(&#x27;teatr&#x27;,sp(&#x27;&#x27;,50.500,72,43,{st:1,a:&#x27;id=&quot;big&quot;&#x27;,h:`&lt;div style=&quot;position:relative;aspect-ratio:1&quot;&gt;&lt;div class=&quot;lv-half L&quot;&gt;${im(t.p,t.e)}&lt;/div&gt;&lt;div class=&quot;lv-half R&quot;&gt;${im(t.p,t.e)}&lt;/div&gt;&lt;i class=&quot;lv-gap&quot;&gt;&lt;/i&gt;&lt;/div&gt;`}),{over:`&lt;div class=&quot;lv-opts&quot;&gt;${op.map((p,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-card R&quot; data-i=&quot;${i}&quot;&gt;${im(p.p,p.e)}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(&#x27;Найди вторую половинку!&#x27;);
+  QA(&#x27;.lv-card&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const p=op[+b.dataset.i];if(p===t){b.classList.add(&#x27;ok&#x27;);QA(&#x27;.lv-card&#x27;).forEach(x=&gt;x.onclick=null);const g=Q(&#x27;#big&#x27;);g.classList.add(&#x27;done&#x27;);burst(g,&#x27;star&#x27;,8);later(()=&gt;{g.innerHTML=im(t.p,t.e);if(t.a)sing(g,t.s,1800);else hop(g);},450);play(&#x27;yay&#x27;);sayPic(t);r++;later(round,2900);}else{shk(b);play(&#x27;pop&#x27;);speak(&#x27;Не подходит. Попробуй другую!&#x27;);}});};round();}
+function shadow(){reset();let r=0;const R=5;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Ты нашёл все тени! Умница!&#x27;);const [t,o]=shuffle(PICS).slice(0,2),op=shuffle([t,o]);
+  stage(&#x27;teatr&#x27;,sp(t.p,50.500,74,42,{a:&#x27;id=&quot;big&quot;&#x27;,e:t.e,c:&#x27;idle&#x27;}),{over:`&lt;div class=&quot;lv-opts&quot;&gt;${op.map((p,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-card sh&quot; data-i=&quot;${i}&quot;&gt;${im(p.p,p.e)}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(`Где тень? Это ${t.n.toLowerCase()}.`,`Где тень? ${t.n}.`);Q(&#x27;#big&#x27;).onclick=()=&gt;hop(Q(&#x27;#big&#x27;));
+  QA(&#x27;.lv-card&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const p=op[+b.dataset.i];if(p===t){b.classList.remove(&#x27;sh&#x27;);b.classList.add(&#x27;ok&#x27;);hop(b);QA(&#x27;.lv-card&#x27;).forEach(x=&gt;x.onclick=null);if(t.a)sing(Q(&#x27;#big&#x27;),t.s,2000);else hop(Q(&#x27;#big&#x27;));burst(b,&#x27;star&#x27;,7);play(&#x27;yay&#x27;);speak(`${praise()} Это тень — ${t.n.toLowerCase()}!`);r++;later(round,2600);}else{shk(b);play(&#x27;pop&#x27;);speak(&#x27;Это чужая тень. Посмотри ещё!&#x27;);}});};round();}
+
+/* ---------- Найди пару ---------- */
+function pairs(){reset();let lv=0;const LV=[2,3];
+ const round=()=&gt;{if(lv&gt;=LV.length)return finish(&#x27;Все пары найдены! Отличная память!&#x27;);const n=LV[lv],ps=shuffle(PICS).slice(0,n),cs=shuffle([...ps,...ps]);let open=[],got=0,lock=false;
+  stage(&#x27;piknik&#x27;,&#x27;&#x27;,{over:`&lt;div class=&quot;lv-cards&quot;&gt;${cs.map((p,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-flip&quot; data-i=&quot;${i}&quot;&gt;&lt;i class=&quot;f&quot;&gt;${im(&#x27;owl-1&#x27;,&#x27;🦉&#x27;)}&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;${im(p.p,p.e)}&lt;/i&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(&#x27;Открой две одинаковые картинки!&#x27;);
+  QA(&#x27;.lv-flip&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(lock||b.classList.contains(&#x27;open&#x27;))return;b.classList.add(&#x27;open&#x27;);play(&#x27;pop&#x27;);open.push(b);if(open.length&lt;2)return;lock=true;const [a,c]=open,pa=cs[+a.dataset.i],pc=cs[+c.dataset.i];
+   if(pa===pc){a.classList.add(&#x27;got&#x27;);c.classList.add(&#x27;got&#x27;);later(()=&gt;{sayPic(pa);[a,c].forEach(x=&gt;{burst(x,&#x27;star&#x27;,5);hop(x.querySelector(&#x27;.b&#x27;));if(pa.a)swap(x.querySelector(&#x27;.b&#x27;),pa.s+&#x27;-2&#x27;);});},350);open=[];lock=false;got++;if(got===n){lv++;later(round,2900);}}
+   else later(()=&gt;{a.classList.remove(&#x27;open&#x27;);c.classList.remove(&#x27;open&#x27;);open=[];lock=false;},950);});};round();}
+
+/* ---------- Собери пазл ---------- */
+function puzzle(){reset();let r=0;const R=3,KS=[&#x27;cat&#x27;,&#x27;dog&#x27;,&#x27;cow&#x27;,&#x27;duck&#x27;,&#x27;frog&#x27;,&#x27;lion&#x27;,&#x27;car&#x27;,&#x27;train&#x27;,&#x27;plane&#x27;],set=shuffle(KS);
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Все пазлы собраны! Ты молодец!&#x27;);const k=set[r],p=PICS.find(x=&gt;x.s===k),u=U(&#x27;puz-&#x27;+k),PS=[&#x27;0% 0%&#x27;,&#x27;100% 0%&#x27;,&#x27;0% 100%&#x27;,&#x27;100% 100%&#x27;];let left=4;
+  stage(&#x27;teatr&#x27;,`&lt;div class=&quot;lv-board&quot; style=&quot;left:50.500%;top:37%;width:55%&quot;&gt;${PS.map((q,i)=&gt;`&lt;div class=&quot;lv-slot&quot; data-s=&quot;${i}&quot; style=&quot;background-image:url(&#x27;${u}&#x27;);background-position:${q}&quot;&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`,{over:`&lt;div class=&quot;lv-opts&quot; style=&quot;gap:8px&quot;&gt;${shuffle([0,1,2,3]).map(i=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-pc&quot; data-i=&quot;${i}&quot; style=&quot;background-image:url(&#x27;${u}&#x27;);background-position:${PS[i]}&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(&#x27;Собери картинку! Поставь кусочки на место.&#x27;);const Z=QA(&#x27;.lv-slot&#x27;);Z.forEach(zone);
+  QA(&#x27;.lv-pc&#x27;).forEach(b=&gt;drag(b,Z,z=&gt;{if(z.dataset.s!==b.dataset.i){speak(&#x27;Не сюда. Попробуй другое место!&#x27;);return false;}z.classList.add(&#x27;full&#x27;);b.style.visibility=&#x27;hidden&#x27;;b.dataset.off=1;play(&#x27;pop&#x27;);burst(z,&#x27;star&#x27;,4);left--;if(!left){play(&#x27;yay&#x27;);burst(Q(&#x27;.lv-board&#x27;),&#x27;star&#x27;,9);later(()=&gt;sayPic(p),200);r++;later(round,3000);}return true;}));};round();}
+
+/* ---------- Разбуди зверят ---------- */
+function wake(){reset();const S=shuffle(PICS.filter(p=&gt;p.a)).slice(0,6),W=[[35.8,37.4],[64.2,37.4],[35.8,53.3],[64.1,53.3],[35.7,69.3],[64.2,69.3]];let left=6;
+ stage(&#x27;nochnoy-dom&#x27;,W.map(([x,y],i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-win&quot; data-i=&quot;${i}&quot; style=&quot;left:${x}%;top:${y}%;width:20%;z-index:0&quot;&gt;${im(S[i].s+&#x27;-3&#x27;,S[i].e)}&lt;u&gt;z z&lt;/u&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;div class=&quot;lv-night&quot; style=&quot;background:#FFE9B0;z-index:3&quot; id=&quot;mor&quot;&gt;&lt;/div&gt;&#x27;,{bz:1});
+ pre(S.map(p=&gt;p.s+&#x27;-2&#x27;));ask(&#x27;Ночь! Все спят. Разбуди зверят!&#x27;,&#x27;Наступила ночь. Все зверята спят. Нажми на окошко и разбуди зверят!&#x27;);
+ QA(&#x27;.lv-win&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const p=S[+b.dataset.i];if(b.classList.contains(&#x27;on&#x27;)){sing(b,p.s);return;}b.classList.add(&#x27;on&#x27;);swap(b,p.s+&#x27;-2&#x27;);hop(b);later(()=&gt;swap(b,p.s+&#x27;-1&#x27;),1800);sayPic(p);left--;if(!left){later(()=&gt;{Q(&#x27;#mor&#x27;).style.opacity=.38;QA(&#x27;.lv-win&#x27;).forEach((w,i)=&gt;later(()=&gt;sing(w,S[i].s,1600),i*120));},1500);later(()=&gt;finish(&#x27;Все зверята проснулись! Доброе утро!&#x27;),2700);}});}
+
+/* ---------- Большой и маленький ---------- */
+function bigSmall(){reset();let r=0;const R=6;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Ты знаешь, где большой, а где маленький! Молодец!&#x27;);const p=rnd(PICS),big=Math.random()&lt;.5,f=Math.random()&lt;.5,x=v=&gt;f?100-v:v;
+  stage(&#x27;arena&#x27;,sp(p.p,x(33),69.500,35,{a:&#x27;data-v=&quot;1&quot;&#x27;,e:p.e,c:&#x27;idle&#x27;})+sp(p.p,x(78.3),71.300,14,{a:&#x27;data-v=&quot;0&quot;&#x27;,e:p.e,c:&#x27;idle&#x27;}),{c:f?&#x27;flip&#x27;:&#x27;&#x27;});if(p.a)pre([p.s+&#x27;-2&#x27;]);
+  ask(big?&#x27;Где большой?&#x27;:&#x27;Где маленький?&#x27;);
+  QA(&#x27;[data-v]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const B=b.dataset.v===&#x27;1&#x27;;if(B===big){QA(&#x27;[data-v]&#x27;).forEach(x=&gt;x.onclick=null);if(p.a)sing(b,p.s,2100);else hop(b);burst(b,&#x27;star&#x27;,8);play(&#x27;yay&#x27;);speak(`${praise()} ${big?&#x27;Вот большой!&#x27;:&#x27;Вот маленький!&#x27;}`);r++;later(round,2500);}else{shk(b);play(&#x27;pop&#x27;);speak(big?&#x27;Это маленький. А где большой?&#x27;:&#x27;Это большой. А где маленький?&#x27;);}});};round();}
+
+/* ---------- Помой зверят ---------- */
+function wash(){reset();let r=0;const R=3,set=shuffle(PICS.filter(p=&gt;p.a));
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Все зверята чистые! Спасибо тебе!&#x27;);const p=set[r],n=5+r,PT=shuffle([[24,6],[60,5],[14,27],[70,26],[27,43],[56,44],[42,1],[42,40]]).slice(0,n);let left=n;
+  stage(&#x27;vannaya&#x27;,sp(&#x27;&#x27;,50,72.5,50,{z:3,a:&#x27;id=&quot;ani&quot;&#x27;,d:1,s:&#x27;cursor:default;&#x27;,h:im(p.s+&#x27;-1&#x27;,p.e)+PT.map(([x,y])=&gt;`&lt;span role=&quot;button&quot; class=&quot;lv-mud&quot; style=&quot;left:${x}%;top:${y}%&quot;&gt;${im(&#x27;mud&#x27;,&#x27;🟤&#x27;)}&lt;/span&gt;`).join(&#x27;&#x27;)})+sp(&#x27;tub&#x27;,50,96,66,{st:1,z:5})+sp(&#x27;shower&#x27;,77,45,18,{st:1,z:2})+sp(&#x27;rubber&#x27;,25,97,15,{z:7,a:&#x27;id=&quot;rub&quot;&#x27;}));
+  pre([p.s+&#x27;-2&#x27;,&#x27;soap&#x27;]);ask(&#x27;Помой зверька! Нажимай на пятнышки.&#x27;);const A=Q(&#x27;#ani&#x27;);Q(&#x27;#rub&#x27;).onclick=()=&gt;{hop(Q(&#x27;#rub&#x27;));play(&#x27;pop&#x27;);};
+  A.querySelectorAll(&#x27;.lv-mud&#x27;).forEach(s=&gt;s.onclick=e=&gt;{e.stopPropagation();if(s.classList.contains(&#x27;gone&#x27;))return;burst(s,&#x27;soap&#x27;,5);s.classList.add(&#x27;gone&#x27;);play(&#x27;pop&#x27;);left--;
+   if(!left){play(&#x27;yay&#x27;);sing(A,p.s,3200);burst(A,&#x27;soap&#x27;,10);later(()=&gt;sayPic(p),300);later(()=&gt;speak(&#x27;Чистенький!&#x27;),2200);r++;later(round,4000);}});};round();}
+
+/* ---------- Заплатки ---------- */
+function patches(){reset();let r=0;const R=5;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Все коврики снова целые! Спасибо тебе!&#x27;);const set=shuffle([1,2,3,4,5,6]).slice(0,r&lt;2?2:3),t=set[0],op=shuffle(set),x=12+Math.random()*50,y=14+Math.random()*44,u=n=&gt;`background-image:url(&#x27;${U(&#x27;cloth-&#x27;+n)}&#x27;);`;
+  stage(&#x27;spalnya&#x27;,`&lt;div class=&quot;lv-rug&quot; style=&quot;left:50%;top:80%;width:60%;z-index:3;${u(t)}&quot;&gt;&lt;i class=&quot;lv-hole&quot; style=&quot;left:${x}%;top:${y}%&quot;&gt;&lt;i style=&quot;${u(t)}background-size:${100/.32}% auto;background-position:${x/.68}% ${y*.92/(1-.32)}%&quot;&gt;&lt;/i&gt;&lt;/i&gt;&lt;/div&gt;`,{over:`&lt;div class=&quot;lv-opts&quot;&gt;${op.map((n,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-patch&quot; data-n=&quot;${n}&quot; aria-label=&quot;${i+1}&quot; style=&quot;${u(n)}background-size:230% auto&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(&#x27;В коврике дырка! Найди заплатку!&#x27;);
+  QA(&#x27;.lv-patch&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(+b.dataset.n===t){QA(&#x27;.lv-patch&#x27;).forEach(x=&gt;x.onclick=null);const h=Q(&#x27;.lv-hole&#x27;),a=b.getBoundingClientRect(),c=h.getBoundingClientRect();b.style.transition=&#x27;translate .45s ease-in,scale .45s&#x27;;b.style.translate=`${c.left+c.width/2-a.left-a.width/2}px ${c.top+c.height/2-a.top-a.height/2}px`;b.style.scale=c.width/a.width;b.style.zIndex=9;later(()=&gt;{b.style.visibility=&#x27;hidden&#x27;;h.classList.add(&#x27;fill&#x27;);burst(h,&#x27;star&#x27;,8);},440);play(&#x27;yay&#x27;);speak(`${praise()} Коврик снова целый!`);r++;later(round,2700);}
+   else{again(b,&#x27;shk&#x27;,460);b.animate&amp;&amp;b.animate([{translate:&#x27;-8px&#x27;},{translate:&#x27;8px&#x27;},{translate:&#x27;-5px&#x27;},{translate:&#x27;0&#x27;}],380);play(&#x27;pop&#x27;);speak(&#x27;Не такая. Посмотри внимательно!&#x27;);}});};round();}
+
+/* ---------- Пирамидка ---------- */
+function pyramid(){reset();let lv=0;const LV=[3,4,5],RC=[&#x27;red&#x27;,&#x27;orange&#x27;,&#x27;yellow&#x27;,&#x27;green&#x27;,&#x27;blue&#x27;,&#x27;violet&#x27;];
+ const round=()=&gt;{if(lv&gt;=LV.length)return finish(&#x27;Пирамидки готовы! Какой ты молодец!&#x27;);const n=LV[lv],G=Array.from({length:n},(_,i)=&gt;({w:100-i*(44/(n-1)),c:RC[i],i}));let k=0;const step=n===3?20:n===4?17:14.500;
+  stage(&#x27;gorod-figur&#x27;,`&lt;div class=&quot;lv-pole&quot; id=&quot;pole&quot; style=&quot;left:50%;top:79%;width:44%;z-index:3&quot;&gt;&lt;img src=&quot;${U(&#x27;pole&#x27;)}&quot; alt=&quot;&quot;&gt;&lt;img src=&quot;${U(&#x27;pole&#x27;)}&quot; alt=&quot;&quot; class=&quot;lv-rod&quot; style=&quot;z-index:9;clip-path:inset(0 0 100% 0)&quot;&gt;&lt;/div&gt;`,{over:`&lt;div class=&quot;lv-opts&quot; style=&quot;flex-wrap:wrap;gap:8px 12px&quot;&gt;${shuffle(G).map(g=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-rb&quot; data-i=&quot;${g.i}&quot; style=&quot;width:calc(min(38vw,21vh,190px)*${g.w/100})&quot;&gt;${im(&#x27;ring-&#x27;+g.c)}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  ask(&#x27;Собери пирамидку! Сначала самое большое колечко.&#x27;);const P=Q(&#x27;#pole&#x27;);
+  QA(&#x27;.lv-rb&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const i=+b.dataset.i;if(i!==k){again(b,&#x27;shk&#x27;,460);speak(i&lt;k?&#x27;Это колечко уже на месте.&#x27;:&#x27;Нет, это колечко меньше. Найди самое большое!&#x27;);return;}
+   b.style.visibility=&#x27;hidden&#x27;;b.onclick=null;const g=G[i],e=document.createElement(&#x27;img&#x27;);e.src=U(&#x27;ring-&#x27;+g.c);e.className=&#x27;lv-rg&#x27;;const w=g.w*.94,bt=13+k*step,h=w*.522*(262/320);e.style.cssText=`position:absolute;inset:auto;left:50%;width:${w}%;height:auto;bottom:125%;z-index:${10+k}`;P.appendChild(e);const rod=P.querySelector(&#x27;.lv-rod&#x27;);rod.style.zIndex=11+k;requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;e.style.bottom=bt+&#x27;%&#x27;));rod.style.clipPath=&#x27;inset(0 0 100% 0)&#x27;;later(()=&gt;rod.style.clipPath=`inset(0 0 ${bt+h*.8}% 0)`,520);play(&#x27;pop&#x27;);k++;
+   if(k===n){later(()=&gt;{const m=document.createElement(&#x27;img&#x27;);m.src=U(&#x27;ball&#x27;);m.className=&#x27;lv-bl2&#x27;;m.style.zIndex=40;m.style.bottom=Math.min(93,bt+h*.82)+&#x27;%&#x27;;P.appendChild(m);rod.style.clipPath=&#x27;inset(0 0 100% 0)&#x27;;burst(P,&#x27;star&#x27;,9);},650);play(&#x27;yay&#x27;);speak(`${praise()} Пирамидка готова!`);lv++;later(round,3200);}});};round();}
+
+/* ---------- Цветные корзинки ---------- */
+const CI={Красный:[&#x27;🍎&#x27;,&#x27;🍓&#x27;,&#x27;🌹&#x27;,&#x27;🍒&#x27;,&#x27;🚗&#x27;,&#x27;🎈&#x27;],Жёлтый:[&#x27;🍌&#x27;,&#x27;⭐&#x27;,&#x27;🌻&#x27;,&#x27;🐥&#x27;,&#x27;🍋&#x27;,&#x27;🧀&#x27;],Зелёный:[&#x27;🥒&#x27;,&#x27;🐸&#x27;,&#x27;🍏&#x27;,&#x27;🌲&#x27;,&#x27;🥦&#x27;,&#x27;🦖&#x27;],Синий:[&#x27;🐳&#x27;,&#x27;🧢&#x27;,&#x27;💧&#x27;,&#x27;🫐&#x27;,&#x27;👖&#x27;,&#x27;🦋&#x27;]},CB={Красный:&#x27;red&#x27;,Жёлтый:&#x27;yellow&#x27;,Зелёный:&#x27;green&#x27;,Синий:&#x27;blue&#x27;},CX={Красный:[&#x27;красную&#x27;,&#x27;красное&#x27;],Жёлтый:[&#x27;жёлтую&#x27;,&#x27;жёлтое&#x27;],Зелёный:[&#x27;зелёную&#x27;,&#x27;зелёное&#x27;],Синий:[&#x27;синюю&#x27;,&#x27;синее&#x27;]};
+function baskets(){reset();let r=0;const R=2;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Всё разложено по цветам! Умница!&#x27;);const cs=shuffle(Object.keys(CI)).slice(0,2),it=shuffle(cs.flatMap(c=&gt;shuffle(CI[c]).slice(0,3).map(e=&gt;({e,c}))));let left=6;const P=[[26,49],[50,46],[74,49],[26,63.5],[50,61],[74,63.5]];
+  stage(&#x27;piknik&#x27;,cs.map((c,i)=&gt;sp(&#x27;b-&#x27;+CB[c],i?68:32,93,33,{a:`data-c=&quot;${c}&quot;`,h:`${im(&#x27;b-&#x27;+CB[c],&#x27;🧺&#x27;)}&lt;span class=&quot;lv-heap&quot;&gt;&lt;/span&gt;`,z:80})).join(&#x27;&#x27;)+it.map((x,i)=&gt;sp(EM[x.e],P[i][0],P[i][1],18.500,{a:`data-i=&quot;${i}&quot;`,e:x.e,s:&#x27;touch-action:none;&#x27;})).join(&#x27;&#x27;));
+  ask(`Разложи по цветам: ${CX[cs[0]][1]} — в ${CX[cs[0]][0]} корзинку, ${CX[cs[1]][1]} — в ${CX[cs[1]][0]}!`);const Z=QA(&#x27;[data-c]&#x27;);Z.forEach(zone);
+  QA(&#x27;[data-i]&#x27;).forEach(b=&gt;{const x=it[+b.dataset.i];drag(b,Z,z=&gt;{if(z.dataset.c!==x.c){shk(b);speak(`Это ${CX[x.c][1]}. Найди ${CX[x.c][0]} корзинку!`);return false;}b.style.display=&#x27;none&#x27;;z.querySelector(&#x27;.lv-heap&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,im(EM[x.e],x.e));hop(z);burst(z,&#x27;star&#x27;,5);play(&#x27;pop&#x27;);speak(`${x.c}!`);left--;if(!left){r++;later(round,2000);}return true;});});};round();}
+
+/* ---------- Один и много ---------- */
+const OM=[[&#x27;🍎&#x27;,&#x27;одно яблоко&#x27;,&#x27;много яблок&#x27;],[&#x27;🍌&#x27;,&#x27;один банан&#x27;,&#x27;много бананов&#x27;],[&#x27;🍓&#x27;,&#x27;одна клубничка&#x27;,&#x27;много клубничек&#x27;],[&#x27;🎈&#x27;,&#x27;один шарик&#x27;,&#x27;много шариков&#x27;],[&#x27;⭐&#x27;,&#x27;одна звёздочка&#x27;,&#x27;много звёздочек&#x27;],[&#x27;🐟&#x27;,&#x27;одна рыбка&#x27;,&#x27;много рыбок&#x27;],[&#x27;🌸&#x27;,&#x27;один цветочек&#x27;,&#x27;много цветочков&#x27;],[&#x27;🚗&#x27;,&#x27;одна машинка&#x27;,&#x27;много машинок&#x27;],[&#x27;🐥&#x27;,&#x27;один цыплёнок&#x27;,&#x27;много цыплят&#x27;],[&#x27;🍪&#x27;,&#x27;одно печенье&#x27;,&#x27;много печенья&#x27;]];
+function oneMany(){reset();let r=0;const R=6;
+ const round=()=&gt;{if(r&gt;=R)return finish(&#x27;Ты знаешь, где один, а где много! Молодец!&#x27;);const it=rnd(OM),many=Math.random()&lt;.5,cnt=5+Math.floor(Math.random()*3),side=Math.random()&lt;.5,n=EM[it[0]];
+  const RG=[[50,50],[50,22],[75,37],[74,66],[50,79],[25,65],[26,36]],pl=(one,x)=&gt;sp(&#x27;plate&#x27;,x,88,35.500,{a:`data-v=&quot;${one?1:0}&quot;`,h:im(&#x27;plate&#x27;)+`&lt;span class=&quot;lv-pl&quot;&gt;${(one?[[50,50]]:cnt&lt;7?RG.slice(1,cnt+1).map((p,i)=&gt;cnt===5?[50+28*Math.cos(i*1.257-1.57),50+28*Math.sin(i*1.257-1.57)]:p):RG).map(([a,b])=&gt;im(n,it[0]).replace(&#x27;&lt;img &#x27;,`&lt;img style=&quot;left:${a}%;top:${b}%;width:${one?52:27}%&quot; `)).join(&#x27;&#x27;)}&lt;/span&gt;`});
+  stage(&#x27;piknik&#x27;,pl(side,31.500)+pl(!side,68.500));ask(`Где ${many?it[2]:it[1]}?`);
+  QA(&#x27;[data-v]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const one=b.dataset.v===&#x27;1&#x27;;if(one!==many){hop(b);burst(b,&#x27;star&#x27;,8);QA(&#x27;[data-v]&#x27;).forEach(x=&gt;x.onclick=null);play(&#x27;yay&#x27;);speak(`${praise()} Вот ${many?it[2]:it[1]}!`);r++;later(round,2500);}else{shk(b);play(&#x27;pop&#x27;);speak(many?`Здесь ${it[1]}. А где много?`:`Здесь ${it[2]}. А где одно?`);}});};round();}
+
+/* ---------- Лицо и тело ---------- */
+function boy(kind,w,y,Z,q,say){reset();const P=kind===&#x27;face&#x27;?&#x27;face-&#x27;:&#x27;body-&#x27;;
+ stage(&#x27;/game-home&#x27;,sp(P+&#x27;1&#x27;,50,y,w,{a:&#x27;id=&quot;boy&quot;&#x27;,d:1,s:&#x27;cursor:default;&#x27;,h:im(P+&#x27;1&#x27;,&#x27;👦&#x27;)+Z.map(([n,x,yy,ww,hh,re])=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-z&quot; data-n=&quot;${n}&quot; data-r=&quot;${re}&quot; aria-label=&quot;${n}&quot; style=&quot;left:${x}%;top:${yy}%;width:${ww}%;height:${hh}%&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}));
+ pre([2,3,4,5,6].map(i=&gt;P+i));ask(q,say);let t=0;
+ QA(&#x27;.lv-z&#x27;).forEach(z=&gt;z.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{e.stopPropagation();const n=z.dataset.n;QA(&#x27;.lit&#x27;).forEach(x=&gt;x.classList.remove(&#x27;lit&#x27;));QA(&#x27;.lv-z&#x27;).filter(x=&gt;x.dataset.n===n&amp;&amp;+x.dataset.r).forEach(x=&gt;x.classList.add(&#x27;lit&#x27;));swap(Q(&#x27;#boy&#x27;),P+(z.dataset.r===&#x27;0&#x27;?3:z.dataset.r));clearTimeout(t);t=setTimeout(()=&gt;{QA(&#x27;.lit&#x27;).forEach(x=&gt;x.classList.remove(&#x27;lit&#x27;));if(Q(&#x27;#boy&#x27;))swap(Q(&#x27;#boy&#x27;),P+&#x27;1&#x27;);},1900);
+  play(&#x27;pop&#x27;);label(n.replace(&#x27;Это &#x27;,&#x27;&#x27;).replace(&#x27;Бұл — &#x27;,&#x27;&#x27;).split(&#x27;,&#x27;)[0]);speak(n+&#x27;!&#x27;,150);}));}
+function face(){const N=(a,b)=&gt;L(a,b),fc=N(&#x27;Это лицо&#x27;,&#x27;Бұл — бет&#x27;),ear=N(&#x27;Это ушко&#x27;,&#x27;Бұл — құлақ&#x27;),eye=N(&#x27;Это глазик&#x27;,&#x27;Бұл — көз&#x27;),br=N(&#x27;Это бровки&#x27;,&#x27;Бұл — қас&#x27;),ch=N(&#x27;Это щёчки&#x27;,&#x27;Бұл — ұрт&#x27;);
+ boy(&#x27;face&#x27;,66,72,[[fc,50,64,72,66,0],[N(&#x27;Это волосы&#x27;,&#x27;Бұл — шаш&#x27;),50,22,84,38,3],[ear,12,75,14,22,3],[ear,88,75,14,22,3],[br,33,46,24,10,5],[br,69,46,24,10,5],[eye,35,64,20,19,2],[eye,68,64,20,19,2],[ch,25,79,17,15,4],[ch,76,79,17,15,4],[N(&#x27;Это носик&#x27;,&#x27;Бұл — мұрын&#x27;),50.5,74,15,13,6],[N(&#x27;Это ротик&#x27;,&#x27;Бұл — ауыз&#x27;),50.5,84.5,28,13,3]],N(&#x27;Где глазки? Где носик?&#x27;,&#x27;Көз қайда? Мұрын қайда?&#x27;),N(&#x27;Нажми: где глазки, где носик?&#x27;,&#x27;Бас: көз қайда, мұрын қайда?&#x27;));}
+function body(){const R=KZ?BODY_KZ:BODY_RU;
+ boy(&#x27;body&#x27;,46,93,[[R.body,51,56,30,18,3],[R.arm,30,54,13,12,2],[R.arm,72,54,13,12,2],[R.leg,40,87,15,14,4],[R.leg,62,87,15,14,4],[R.head,51,22,64,40,5],[R.neck,51,44.500,17,6,5],[R.shorts,51,70,34,11,4],[R.hand,17,63.500,17,11,2],[R.hand,85,63.500,17,11,2],[R.knee,40,80,14,7,6],[R.knee,62,80,14,7,6],[R.foot,36,95,24,9,4],[R.foot,67,95,24,9,4]],L(&#x27;Ручки, ножки, голова&#x27;,&#x27;Қол, аяқ, бас&#x27;),L(&#x27;Где ручки? Где ножки? Нажимай!&#x27;,&#x27;Қол қайда? Аяқ қайда? Бас!&#x27;));}
+
+/* ---------- Моя семья ---------- */
+function fam(){reset();const PN=[&#x27;mama&#x27;,&#x27;papa&#x27;,&#x27;babushka&#x27;,&#x27;dedushka&#x27;,&#x27;brat&#x27;,&#x27;sestra&#x27;,&#x27;dyadya&#x27;,&#x27;tetya&#x27;,&#x27;malysh&#x27;];
+ stage(&#x27;/game-home&#x27;,&#x27;&#x27;,{over:`&lt;div class=&quot;lv-fam&quot;&gt;${FAMILY.map((f,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-fr&quot; data-i=&quot;${i}&quot;&gt;&lt;span class=&quot;bx&quot;&gt;${photos[f[2]||f[1]]?`&lt;img class=&quot;ph&quot; src=&quot;${photos[f[2]||f[1]]}&quot; alt=&quot;&quot;&gt;`:im(PN[i],f[0])}&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;${f[1]}&lt;/span&gt;&lt;span class=&quot;cam&quot; data-c=&quot;${i}&quot; role=&quot;button&quot; aria-label=&quot;📷&quot;&gt;${I.cam}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;div class=&quot;lv-note&quot;&gt;${L(&#x27;Для взрослых: нажмите на фотоаппарат, чтобы поставить настоящее фото.&#x27;,&#x27;Ересектерге: шын суретін қою үшін фотоаппаратты басыңыз.&#x27;)}&lt;/div&gt;`});
+ ask(L(&#x27;Это моя семья!&#x27;,&#x27;Бұл — менің отбасым!&#x27;));
+ QA(&#x27;.lv-fr&#x27;).forEach(b=&gt;b.onclick=e=&gt;{const f=FAMILY[+b.dataset.i];if(e.target.closest(&#x27;.cam&#x27;)){pickPhoto(f[2]||f[1]);return;}again(b,&#x27;wave&#x27;,900);burst(b,&#x27;star&#x27;,5);play(&#x27;yay&#x27;);label(f[1]);speak(KZ?(f[1]===&#x27;Сәби&#x27;?&#x27;Бұл — сәби! Бұл сенсің!&#x27;:`Бұл — ${f[1].toLowerCase()}!`):(f[1]===&#x27;Малыш&#x27;?&#x27;Это малыш! Это ты!&#x27;:`Это ${f[1].toLowerCase()}!`),250);});}
+
+/* ---------- День и ночь ---------- */
+function day(){reset();const PH=[{k:L(&#x27;Утро&#x27;,&#x27;Таң&#x27;),b:&#x27;utro&#x27;,say:L(&#x27;Утро! Петушок кричит: ку-ка-ре-ку! Доброе утро!&#x27;,&#x27;Таң атты! Әтеш шақырады: кукареку! Қайырлы таң!&#x27;),s:&#x27;rooster&#x27;},{k:L(&#x27;День&#x27;,&#x27;Күндіз&#x27;),b:&#x27;den&#x27;,say:L(&#x27;День! Солнышко светит. Гуляем!&#x27;,&#x27;Күндіз! Күн жарқырап тұр. Серуендейміз!&#x27;),s:&#x27;morning&#x27;},{k:L(&#x27;Вечер&#x27;,&#x27;Кеш&#x27;),b:&#x27;vecher&#x27;,say:L(&#x27;Вечер. Солнышко садится. Пора купаться.&#x27;,&#x27;Кеш. Күн батып барады. Шомылатын уақыт.&#x27;),s:&#x27;twinkle&#x27;},{k:L(&#x27;Ночь&#x27;,&#x27;Түн&#x27;),b:&#x27;noch&#x27;,say:L(&#x27;Ночь. Луна и звёздочки. Все спят. Баю-бай!&#x27;,&#x27;Түн. Ай мен жұлдыздар. Бәрі ұйықтап жатыр. Әлди-әлди!&#x27;),s:&#x27;lull&#x27;}];let i=0;
+ const SK=[&#x27;f58fd4&#x27;,&#x27;4eaffd&#x27;,&#x27;e57bb9&#x27;,&#x27;0e1c4f&#x27;],BP=[&#x27;12% 52%&#x27;,&#x27;14% 58%&#x27;,&#x27;86% 60%&#x27;,&#x27;70% 8%&#x27;];
+ stage(&#x27;utro&#x27;,PH.map((p,j)=&gt;`&lt;img class=&quot;lv-ph${j?&#x27;&#x27;:&#x27; on&#x27;}&quot; src=&quot;${BG(p.b)}&quot; alt=&quot;&quot;&gt;`).join(&#x27;&#x27;)+[[24,22,9],[45,14,7],[78,30,8],[36,33,7]].map(([x,y,w])=&gt;sp(&#x27;star&#x27;,x,y,w,{c:&#x27;lv-stz fly&#x27;,s:&#x27;display:none;&#x27;,e:&#x27;⭐&#x27;})).join(&#x27;&#x27;),{over:`&lt;div class=&quot;lv-pan&quot; style=&quot;gap:12px&quot;&gt;${PH.map((p,j)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-pb&quot; data-j=&quot;${j}&quot; aria-label=&quot;${p.k}&quot; style=&quot;background-image:url(${BG(p.b)});background-position:${BP[j]}&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+ ask(PH[0].k,null);const go=(j,talk=true)=&gt;{i=j;const p=PH[j];QA(&#x27;.lv-ph&#x27;).forEach((x,k)=&gt;x.classList.toggle(&#x27;on&#x27;,k===j));QA(&#x27;.lv-stz&#x27;).forEach(x=&gt;x.style.display=j===3?&#x27;&#x27;:&#x27;none&#x27;);QA(&#x27;.lv-pb&#x27;).forEach((x,k)=&gt;x.classList.toggle(&#x27;on&#x27;,k===j));Q(&#x27;.lv-ask span&#x27;).textContent=p.k;Q(&#x27;.lv&#x27;).style.background=&#x27;#&#x27;+SK[j];sky(&#x27;#&#x27;+SK[j]);if(talk){play(p.s);speak(p.say,p.s===&#x27;rooster&#x27;?1100:500);}};
+ QA(&#x27;.lv-pb&#x27;).forEach(b=&gt;b.onclick=()=&gt;go(+b.dataset.j));QA(&#x27;.lv-stz&#x27;).forEach(x=&gt;x.onclick=e=&gt;{e.stopPropagation();hop(x);burst(x,&#x27;star&#x27;,5);play(&#x27;twinkle&#x27;);speak(L(&#x27;Звёздочка!&#x27;,&#x27;Жұлдызша!&#x27;));});Q(&#x27;.lv-in&#x27;).onclick=()=&gt;go((i+1)%4);
+ go(0,false);speak(L(&#x27;Нажми на картинку: утро, день, вечер, ночь!&#x27;,&#x27;Суретті бас: таң, күндіз, кеш, түн!&#x27;));}
+
+/* ---------- Ням-ням ---------- */
+function yum(){reset();const X=[24,41.500,59,76.500],Y=[74,86,98];
+ stage(&#x27;piknik&#x27;,sp(&#x27;eat-1&#x27;,50,62,38,{a:&#x27;id=&quot;br&quot;&#x27;,e:&#x27;🐻&#x27;,c:&#x27;st&#x27;})+FOOD.map((f,i)=&gt;sp(FN[i],X[i%4],Y[i&gt;&gt;2],14.500,{a:`data-i=&quot;${i}&quot; data-b=&quot;0&quot; aria-label=&quot;${f[1]}&quot;`,e:f[0]})).join(&#x27;&#x27;));
+ pre([&#x27;eat-2&#x27;,&#x27;eat-3&#x27;,&#x27;eat-4&#x27;]);ask(L(&#x27;Покорми меня! Нажимай на еду!&#x27;,&#x27;Мені тамақтандыр! Тағамды бас!&#x27;));let t1=0,t2=0;const B=Q(&#x27;#br&#x27;);
+ QA(&#x27;[data-i]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const f=FOOD[+b.dataset.i],n=+b.dataset.b+1,k=FN[+b.dataset.i];if(b.dataset.off)return;play(&#x27;yum&#x27;);clearTimeout(t1);clearTimeout(t2);swap(B,&#x27;eat-2&#x27;);t1=setTimeout(()=&gt;swap(B,n&lt;3?&#x27;eat-3&#x27;:&#x27;eat-4&#x27;),420);t2=setTimeout(()=&gt;swap(B,&#x27;eat-1&#x27;),2300);
+  if(n&lt;3){if(n===1)swap(b,k+&#x27;2&#x27;);b.style.scale=n===1?1:.72;hop(b);b.dataset.b=n;speak(n===1?`${f[1]}. Ам!`:L(&#x27;Ам! Вкусно!&#x27;,&#x27;Ам! Дәмді!&#x27;));}
+  else{b.dataset.off=1;b.dataset.b=0;const a=b.getBoundingClientRect(),c=B.getBoundingClientRect();b.style.transition=&#x27;translate .4s ease-in,scale .4s,opacity .2s .3s&#x27;;b.style.zIndex=200;b.style.translate=`${c.left+c.width/2-a.left-a.width/2}px ${c.top+c.height*.3-a.top-a.height/2}px`;b.style.scale=.25;b.style.opacity=0;speak(L(&#x27;Всё съели! Ням-ням!&#x27;,&#x27;Бәрін жедік! Ням-ням!&#x27;));
+   later(()=&gt;{b.style.transition=&#x27;none&#x27;;b.style.translate=&#x27;&#x27;;b.style.zIndex=&#x27;&#x27;;swap(b,k);void b.offsetWidth;b.style.transition=&#x27;scale .3s,opacity .3s&#x27;;b.style.scale=1;b.style.opacity=1;delete b.dataset.off;play(&#x27;pop&#x27;);},1700);}});}
+
+/* ---------- Покорми мишку ---------- */
+function bear(){reset();const F=[[&#x27;🍎&#x27;,&#x27;Яблоко&#x27;,&#x27;яблоко&#x27;,&#x27;Алма&#x27;],[&#x27;🍌&#x27;,&#x27;Банан&#x27;,&#x27;банан&#x27;,&#x27;Банан&#x27;],[&#x27;🍪&#x27;,&#x27;Печенье&#x27;,&#x27;печенье&#x27;,&#x27;Печенье&#x27;],[&#x27;🥛&#x27;,&#x27;Молоко&#x27;,&#x27;молоко&#x27;,&#x27;Сүт&#x27;],[&#x27;🍓&#x27;,&#x27;Клубника&#x27;,&#x27;клубнику&#x27;,&#x27;Құлпынай&#x27;],[&#x27;🥕&#x27;,&#x27;Морковка&#x27;,&#x27;морковку&#x27;,&#x27;Сәбіз&#x27;],[&#x27;🧀&#x27;,&#x27;Сыр&#x27;,&#x27;сыр&#x27;,&#x27;Ірімшік&#x27;],[&#x27;🍐&#x27;,&#x27;Груша&#x27;,&#x27;грушу&#x27;,&#x27;Алмұрт&#x27;],[&#x27;🍉&#x27;,&#x27;Арбуз&#x27;,&#x27;арбуз&#x27;,&#x27;Қарбыз&#x27;]];let r=0;
+ const round=()=&gt;{if(r&gt;=4){swap(Q(&#x27;#br&#x27;),&#x27;eat-4&#x27;);play(&#x27;yay&#x27;);confetti();speak(L(&#x27;Мишка наелся! Спасибо тебе!&#x27;,&#x27;Аю тойды! Рахмет саған!&#x27;));later(home,3200);return;}
+  const set=shuffle(F).slice(0,3),w=rnd(set);
+  stage(&#x27;piknik&#x27;,sp(&#x27;eat-1&#x27;,50,78,53,{a:&#x27;id=&quot;br&quot;&#x27;,e:&#x27;🐻&#x27;,c:&#x27;st&#x27;,s:&#x27;pointer-events:auto;&#x27;}),{over:`&lt;div class=&quot;lv-opts&quot;&gt;${set.map((f,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-card s&quot; data-i=&quot;${i}&quot;&gt;${im(EM[f[0]],f[0])}&lt;span&gt;${L(f[1],f[3])}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`});
+  pre([&#x27;eat-2&#x27;,&#x27;eat-3&#x27;,&#x27;eat-4&#x27;]);ask(`&lt;b&gt;${L(&#x27;Хочу&#x27;,&#x27;Маған&#x27;)} ${im(EM[w[0]],w[0])}${L(&#x27;!&#x27;,&#x27; бер!&#x27;)}&lt;/b&gt;`,L(`Мишка хочет ${w[2]}! Дай мишке ${w[2]}.`,`Аю ${w[3].toLowerCase()} қалайды! Аюға ${w[3].toLowerCase()} бер.`));
+  const B=Q(&#x27;#br&#x27;);zone(B);let busy=false;
+  QA(&#x27;.lv-card&#x27;).forEach(b=&gt;{const f=set[+b.dataset.i];drag(b,[B],()=&gt;{if(busy)return false;if(f===w){busy=true;b.style.visibility=&#x27;hidden&#x27;;swap(B,&#x27;eat-3&#x27;);hop(B);later(()=&gt;{swap(B,&#x27;eat-4&#x27;);burst(B,&#x27;star&#x27;,8);},1200);play(&#x27;yay&#x27;);speak(L(&#x27;Ням-ням! Вкусно! Спасибо!&#x27;,&#x27;Ням-ням! Дәмді! Рахмет!&#x27;));r++;later(round,2600);return true;}
+   swap(B,&#x27;eat-1&#x27;);shk(B);speak(L(`Это ${f[1].toLowerCase()}. А мишка хочет ${w[2]}!`,`Бұл — ${f[3].toLowerCase()}. Ал аю ${w[3].toLowerCase()} қалайды!`));return false;},{down:()=&gt;swap(B,&#x27;eat-2&#x27;),up:()=&gt;{if(!busy)swap(B,&#x27;eat-1&#x27;);},tap:()=&gt;swap(B,&#x27;eat-2&#x27;)});});};round();}
+
+/* ---------- Покажи, где ---------- */
+function showme(){reset();const step=()=&gt;{const pool=shuffle([...ANIMALS.map(a=&gt;[a[0],a[1],a[3],a[3]+&#x27;-1&#x27;]),...TRANSPORT.slice(0,4).map(a=&gt;[a[0],a[1],a[3],a[3]]),...FOOD.slice(0,6).map((f,i)=&gt;[f[0],f[1],&#x27;yum&#x27;,FN[i]])]),t=pool[0],op=shuffle([t,pool[1]]),q=L(`Где ${t[1].toLowerCase()}?`,`${t[1]} қайда?`);
+  stage(&#x27;teatr&#x27;,op.map((x,i)=&gt;sp(x[3],i?69:32,83,32,{a:`data-i=&quot;${i}&quot;`,e:x[0],c:&#x27;idle&#x27;})).join(&#x27;&#x27;));pre(op.filter(x=&gt;/-1$/.test(x[3])).map(x=&gt;x[2]+&#x27;-2&#x27;));ask(q);
+  QA(&#x27;[data-i]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const x=op[+b.dataset.i],an=/-1$/.test(x[3]);if(x===t){if(an)sing(b,x[2],2300);else hop(b);burst(b,&#x27;star&#x27;,8);play(&#x27;yay&#x27;);confetti();label(L(&#x27;Молодец!&#x27;,&#x27;Жарайсың!&#x27;));speak(L(`Молодец! Вот ${t[1].toLowerCase()}!`,`Жарайсың! Міне, ${t[1].toLowerCase()}!`),300);QA(&#x27;[data-i]&#x27;).forEach(c=&gt;c.onclick=null);later(step,2700);}
+   else{shk(b);play(x[2]);speak(L(`Это ${x[1].toLowerCase()}. А где ${t[1].toLowerCase()}?`,`Бұл — ${x[1].toLowerCase()}. Ал ${t[1].toLowerCase()} қайда?`),700);}});};step();}
+
+/* ---------- Баю-бай ---------- */
+function sleep(){reset();const T=[[&#x27;bear&#x27;,&#x27;мишка&#x27;,&#x27;аю&#x27;,&#x27;🐻&#x27;],[&#x27;hare&#x27;,&#x27;зайка&#x27;,&#x27;қоян&#x27;,&#x27;🐰&#x27;],[&#x27;cat&#x27;,&#x27;котик&#x27;,&#x27;мысық&#x27;,&#x27;🐱&#x27;],[&#x27;dog&#x27;,&#x27;собачка&#x27;,&#x27;күшік&#x27;,&#x27;🐶&#x27;],[&#x27;chick&#x27;,&#x27;цыплёнок&#x27;,&#x27;балапан&#x27;,&#x27;🐥&#x27;],[&#x27;pig&#x27;,&#x27;свинка&#x27;,&#x27;шошқа&#x27;,&#x27;🐷&#x27;]],X=[24.500,50,75.500];let left=6;
+ stage(&#x27;spalnya&#x27;,T.map((a,i)=&gt;sp(&#x27;&#x27;,X[i%3],i&lt;3?73:95.5,25,{a:`data-i=&quot;${i}&quot; aria-label=&quot;${L(a[1],a[2])}&quot;`,c:&#x27;lv-crib&#x27;,h:`${im(&#x27;crib&#x27;,&#x27;🛏️&#x27;,&#x27;bk&#x27;)}&lt;span class=&quot;an&quot;&gt;${im(a[0]+&#x27;-1&#x27;,a[3])}&lt;/span&gt;${im(&#x27;crib&#x27;,&#x27;&#x27;,&#x27;fr&#x27;)}${im(&#x27;blanket&#x27;,&#x27;&#x27;,&#x27;bl&#x27;)}`})).join(&#x27;&#x27;)+&#x27;&lt;div class=&quot;lv-night&quot; id=&quot;ngt&quot;&gt;&lt;/div&gt;&#x27;);
+ pre(T.map(a=&gt;a[0]+&#x27;-3&#x27;));ask(L(&#x27;Уложи всех спать&#x27;,&#x27;Бәрін ұйықтат&#x27;),L(&#x27;Пора спать! Нажми на каждого, чтобы уложить.&#x27;,&#x27;Ұйықтайтын уақыт! Әрқайсысын бас.&#x27;));
+ QA(&#x27;.lv-crib&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(b.dataset.s)return;b.dataset.s=1;const a=T[+b.dataset.i];b.classList.add(&#x27;zz&#x27;);swap(b.querySelector(&#x27;.an&#x27;),a[0]+&#x27;-3&#x27;);if(soundOn)osc(&#x27;sine&#x27;,500,300,0,.6,.12);speak(L(`${a[1]} спит. Баю-бай!`,`${a[2]} ұйықтап жатыр. Әлди-әлди!`),100);left--;Q(&#x27;#ngt&#x27;).style.opacity=(6-left)*.06;
+  if(!left)later(()=&gt;{Q(&#x27;#ngt&#x27;).style.opacity=.58;sky(&#x27;#6d5470&#x27;);Q(&#x27;.lv-ask span&#x27;).textContent=L(&#x27;Спокойной ночи!&#x27;,&#x27;Қайырлы түн!&#x27;);play(&#x27;lull&#x27;);speak(L(&#x27;Все уснули. Спокойной ночи!&#x27;,&#x27;Бәрі ұйықтады. Қайырлы түн!&#x27;),2800);},900);});}
+
+/* ---------- Фигуры ---------- */
+const SK=s=&gt;s.k===&#x27;tri&#x27;?&#x27;triangle&#x27;:s.k;
+const shp=(s,hex,j=1)=&gt;`sh-${SK(s)}-${j}-${cnOf(hex)}`;
+function shapeFind(){reset();let n=0;const step=()=&gt;{const three=n&gt;=4,pk=shuffle(SHP).slice(0,three?3:2),t=pk[0],op=shuffle(pk),cl=shuffle(BRIGHT),X=three?[25,50,75]:[32,68];
+  stage(&#x27;gorod-figur&#x27;,op.map((s,i)=&gt;sp(shp(s,cl[i][0]),X[i],three&amp;&amp;i===1?84:80,three?26:34,{a:`data-i=&quot;${i}&quot;`,c:&#x27;idle&#x27;})).join(&#x27;&#x27;));pre(op.map((s,i)=&gt;shp(s,cl[i][0],2)));ask(L(`Где ${t.n.toLowerCase()}?`,`${t.n} қайда?`));
+  QA(&#x27;[data-i]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const i=+b.dataset.i,x=op[i];if(x===t){n++;swap(b,shp(x,cl[i][0],2));hop(b);burst(b,&#x27;star&#x27;,8);play(&#x27;yay&#x27;);confetti();label(t.n+&#x27;!&#x27;);speak(L(`Молодец! Это ${t.n.toLowerCase()}!`,`Жарайсың! Бұл — ${t.n.toLowerCase()}!`),300);QA(&#x27;[data-i]&#x27;).forEach(c=&gt;c.onclick=null);later(step,2700);}
+   else{shk(b);play(&#x27;pop&#x27;);speak(L(`Это ${x.n.toLowerCase()}. А где ${t.n.toLowerCase()}?`,`Бұл — ${x.n.toLowerCase()}. Ал ${t.n.toLowerCase()} қайда?`),300);}});};step();}
+function shapeSort(){reset();const H=shuffle(SHP).slice(0,3),q=shuffle(H),X=[25.500,50,74.500];let cur=null,col=null,busy=false;
+ stage(&#x27;gorod-figur&#x27;,H.map((s,i)=&gt;sp(&#x27;home-&#x27;+SK(s),X[i],68,24,{a:`data-h=&quot;${i}&quot; aria-label=&quot;${s.n}&quot;`})).join(&#x27;&#x27;)+&#x27;&lt;div id=&quot;stg&quot;&gt;&lt;/div&gt;&#x27;);ask(L(&#x27;Домики для фигур&#x27;,&#x27;Пішіндердің үйшіктері&#x27;),null);
+ const HS=QA(&#x27;[data-h]&#x27;),go=(b)=&gt;{const s=H[+b.dataset.h],el=Q(&#x27;#shp&#x27;);if(busy||!cur||!el)return false;if(s!==cur){play(&#x27;pop&#x27;);shk(b);speak(L(&#x27;Не подходит! Посмотри на домик.&#x27;,&#x27;Сыймайды! Үйшікке қара.&#x27;));return false;}
+  busy=true;play(&#x27;yay&#x27;);const a=el.getBoundingClientRect(),c=b.getBoundingClientRect();const [tx,ty]=(el.style.translate||&#x27;0 0&#x27;).split(&#x27; &#x27;).map(v=&gt;parseFloat(v)||0);el.dataset.off=1;el.dataset.fly=1;el.classList.remove(&#x27;lv-drag&#x27;,&#x27;lv-pick&#x27;,&#x27;lv-in2&#x27;);pick=null;el.style.transition=&#x27;translate .5s ease-in-out,scale .5s&#x27;;void el.offsetWidth;el.style.translate=`${tx+c.left+c.width/2-a.left-a.width/2}px ${(ty||0)+c.top+c.height*.69+a.height*.26-a.bottom}px`;el.style.scale=.52;
+  later(()=&gt;{el.style.pointerEvents=&#x27;none&#x27;;el.removeAttribute(&#x27;id&#x27;);swap(el,shp(s,col,2));hop(b);burst(b,&#x27;star&#x27;,8);label(s.n+&#x27;!&#x27;);speak(L(`Молодец! ${s.n} дома!`,`Жарайсың! ${s.n} үйінде!`));later(next,1700);},540);return true;};
+ const next=()=&gt;{busy=false;if(!q.length){confetti();play(&#x27;yay&#x27;);cur=null;label(L(&#x27;Все дома!&#x27;,&#x27;Бәрі үйде!&#x27;));speak(L(&#x27;Ура! Все фигуры дома!&#x27;,&#x27;Ура! Барлық пішін үйінде!&#x27;),300);later(shapeSort,3800);return;}
+  cur=q.shift();col=rnd(BRIGHT)[0];pre([shp(cur,col,2)]);Q(&#x27;#stg&#x27;).insertAdjacentHTML(&#x27;beforebegin&#x27;,sp(shp(cur,col),50,94,27,{a:`id=&quot;shp&quot; aria-label=&quot;${cur.n}&quot;`,c:&#x27;lv-in2&#x27;,z:95,s:&#x27;touch-action:none;&#x27;}));const el=Q(&#x27;#shp&#x27;);
+  drag(el,HS,go,{tap:()=&gt;{hop(el);play(&#x27;pop&#x27;);speak(L(`Это ${cur.n.toLowerCase()}. Где его домик?`,`Бұл — ${cur.n.toLowerCase()}. Оның үйшігі қайда?`));}});
+  speak(L(`${cur.n}! Найди домик для фигуры!`,`${cur.n}! Пішінге үйшік тап!`),400);};
+ HS.forEach(b=&gt;b.onclick=()=&gt;{go(b);});next();}
+function shapeFun(){reset();const set=shuffle([...SHP,...shuffle(SHP).slice(0,1)]),seen=new Set(),ci=set.map(()=&gt;Math.floor(Math.random()*BRIGHT.length)),P=[[33,58,22],[67,58,22],[30,76,26],[70,76,26],[32,96,29],[68,96,29]];
+ stage(&#x27;gorod-figur&#x27;,set.map((s,i)=&gt;sp(shp(s,BRIGHT[ci[i]][0]),...P[i],{a:`data-i=&quot;${i}&quot; aria-label=&quot;${s.n}&quot;`,c:&#x27;idle&#x27;})).join(&#x27;&#x27;));pre(set.map((s,i)=&gt;shp(s,BRIGHT[ci[i]][0],2)));
+ ask(L(&#x27;Весёлые фигуры&#x27;,&#x27;Көңілді пішіндер&#x27;),L(&#x27;Нажимай на фигуры — они расскажут, кто они!&#x27;,&#x27;Пішіндерді бас — олар өздерін таныстырады!&#x27;));
+ QA(&#x27;[data-i]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const i=+b.dataset.i,s=set[i];if(seen.has(i))ci[i]=(ci[i]+1)%BRIGHT.length;const [hx,cn]=BRIGHT[ci[i]];swap(b,shp(s,hx,2));hop(b);burst(b,&#x27;star&#x27;,5);clearTimeout(b._t);b._t=setTimeout(()=&gt;b.isConnected&amp;&amp;swap(b,shp(s,hx)),2200);play(seen.has(i)?&#x27;pop&#x27;:&#x27;yay&#x27;);label(s.n);speak(L(`Это ${s.n.toLowerCase()}. Цвет — ${cn.toLowerCase()}!`,`Бұл — ${s.n.toLowerCase()}. Түсі — ${cn.toLowerCase()}!`),200);
+  if(!seen.has(i)){seen.add(i);if(seen.size===set.length){later(()=&gt;{confetti();QA(&#x27;[data-i]&#x27;).forEach((x,j)=&gt;{swap(x,shp(set[j],BRIGHT[ci[j]][0],2));hop(x);});speak(L(&#x27;Ура! Ты поздоровался со всеми фигурами!&#x27;,&#x27;Ура! Сен барлық пішінмен амандастың!&#x27;));},1600);later(shapeFun,6000);}}});}
+
+/* ---------- Пузыри ---------- */
+function bubbles(){reset();stage(&#x27;podvodny&#x27;,&#x27;&#x27;,{over:&#x27;&lt;div id=&quot;pnd&quot; style=&quot;position:absolute;inset:0;z-index:5;overflow:hidden&quot;&gt;&lt;/div&gt;&#x27;});const P=Q(&#x27;#pnd&#x27;);pre([&#x27;burst&#x27;]);
+ const spawn=()=&gt;{if(!P.isConnected||document.hidden||P.childElementCount&gt;9)return;const i=Math.floor(Math.random()*COLORS.length),W=P.clientWidth,s=Math.min(190,W*(.24+Math.random()*.16)),b=document.createElement(&#x27;button&#x27;);b.type=&#x27;button&#x27;;b.className=&#x27;lv-bub&#x27;;b.innerHTML=im(&#x27;bub-&#x27;+CN[i],&#x27;🫧&#x27;);const d=8+Math.random()*4;b.style.cssText=`width:${s}px;left:${6+Math.random()*(W-s-12)}px;animation-duration:${d}s`;
+  b.onpointerdown=()=&gt;{if(b.dataset.p)return;b.dataset.p=1;b.style.animationPlayState=&#x27;paused&#x27;;swap(b,&#x27;burst&#x27;);b.style.pointerEvents=&#x27;none&#x27;;play(&#x27;pop&#x27;);label(COLORS[i][1]);speak(COLORS[i][1]+&#x27;!&#x27;);setTimeout(()=&gt;b.remove(),420);};P.appendChild(b);timers.push(setTimeout(()=&gt;b.remove(),d*1000));};
+ for(let k=0;k&lt;4;k++)later(spawn,k*450);timers.push(setInterval(spawn,1200));ask(L(&#x27;Лопай пузыри!&#x27;,&#x27;Көпіршіктерді жар!&#x27;));}
+
+/* ---------- Ксилофон и оркестр ---------- */
+function xylo(){reset();const N=[[523,&#x27;#FF4D4D&#x27;,&#x27;cat&#x27;,&#x27;🐱&#x27;],[587,&#x27;#FF8C1A&#x27;,&#x27;dog&#x27;,&#x27;🐶&#x27;],[659,&#x27;#FFD21F&#x27;,&#x27;chick&#x27;,&#x27;🐥&#x27;],[698,&#x27;#3CC75A&#x27;,&#x27;frog&#x27;,&#x27;🐸&#x27;],[784,&#x27;#2FB5C9&#x27;,&#x27;whale&#x27;,&#x27;🐳&#x27;],[880,&#x27;#3B7BFF&#x27;,&#x27;butterfly&#x27;,&#x27;🦋&#x27;],[988,&#x27;#9B5CFF&#x27;,&#x27;unicorn&#x27;,&#x27;🦄&#x27;],[1046,&#x27;#FF7BC0&#x27;,&#x27;pig&#x27;,&#x27;🐷&#x27;]],P=[[23,88],[25,70],[41.500,71],[41,92],[60,92],[58.500,71],[75.500,70],[78,88]];
+ stage(&#x27;kontsert&#x27;,N.map((n,i)=&gt;sp(&#x27;o-&#x27;+n[2],P[i][0],P[i][1],P[i][1]&gt;80?25:21,{a:`data-m=&quot;${i}&quot;`,e:n[3]})).join(&#x27;&#x27;),{over:`&lt;div class=&quot;lv-pan lv-keys&quot;&gt;${N.map((n,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-key&quot; data-i=&quot;${i}&quot; aria-label=&quot;${i+1}&quot; style=&quot;background:${n[1]};height:${100-i*5}%&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;lv-nav&quot; id=&quot;song&quot; style=&quot;top:12px;bottom:auto;font:900 34px/1 Nunito;padding:0&quot; aria-label=&quot;♪&quot;&gt;♪&lt;/button&gt;`});
+ const hit=i=&gt;{const f=N[i][0];if(soundOn){osc(&#x27;triangle&#x27;,f,null,0,.6,.3);osc(&#x27;sine&#x27;,f*2,null,0,.3,.08);}const k=QA(&#x27;.lv-key&#x27;)[i],m=Q(`[data-m=&quot;${i}&quot;]`);if(!k)return;k.classList.add(&#x27;hit&#x27;);setTimeout(()=&gt;k.classList.remove(&#x27;hit&#x27;),150);again(m,&#x27;hop&#x27;,800);const r=m.getBoundingClientRect(),t=document.createElement(&#x27;span&#x27;);t.className=&#x27;lv-note2&#x27;;t.textContent=i%2?&#x27;♪&#x27;:&#x27;♫&#x27;;t.style.left=r.left+r.width*.4+&#x27;px&#x27;;t.style.top=r.top-20+&#x27;px&#x27;;Q(&#x27;.lv&#x27;).appendChild(t);setTimeout(()=&gt;t.remove(),1100);};
+ QA(&#x27;.lv-key&#x27;).forEach(k=&gt;k.onpointerdown=()=&gt;hit(+k.dataset.i));QA(&#x27;[data-m]&#x27;).forEach(k=&gt;k.onclick=()=&gt;hit(+k.dataset.m));
+ const SONG=[[0,1],[5,1],[5,1],[4,1],[5,1],[3,1],[0,1],[0,1],[0,1],[5,1],[5,1],[6,1],[4,1],[7,2]];Q(&#x27;#song&#x27;).onclick=()=&gt;{let t=0;SONG.forEach(([i,l])=&gt;{later(()=&gt;hit(i),t);t+=l*430;});};}
+
+/* ---------- Рисуем ---------- */
+function paint(){reset();const PAL=[[&#x27;#FF4D4D&#x27;,&#x27;red&#x27;],[&#x27;#FF8C1A&#x27;,&#x27;orange&#x27;],[&#x27;#FFD21F&#x27;,&#x27;yellow&#x27;],[&#x27;#3CC75A&#x27;,&#x27;green&#x27;],[&#x27;#3B7BFF&#x27;,&#x27;blue&#x27;],[&#x27;#9B5CFF&#x27;,&#x27;violet&#x27;],[&#x27;#FF7BC0&#x27;,&#x27;pink&#x27;],[&#x27;#3A3355&#x27;,&#x27;dark&#x27;]];
+ stage(&#x27;/game-art&#x27;,&#x27;&#x27;,{over:`&lt;div class=&quot;lv-paper&quot;&gt;&lt;canvas id=&quot;paint&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class=&quot;lv-pan&quot; style=&quot;padding-top:18px;gap:4px 6px&quot;&gt;${PAL.map((c,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;lv-cr${i?&#x27;&#x27;:&#x27; on&#x27;}&quot; data-c=&quot;${c[0]}&quot;&gt;${im(&#x27;crayon-&#x27;+c[1],&#x27;🖍️&#x27;)}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;button type=&quot;button&quot; class=&quot;lv-cr&quot; id=&quot;clr&quot;&gt;${im(&#x27;eraser&#x27;,&#x27;🧽&#x27;)}&lt;/button&gt;&lt;/div&gt;`});
+ const c=Q(&#x27;#paint&#x27;),g=c.getContext(&#x27;2d&#x27;);let col=PAL[0][0],down=false,last=null,lastS=0;
+ const fit=()=&gt;{const B=Q(&#x27;.lv-paper&#x27;),p=Q(&#x27;.lv-pan&#x27;);if(!B)return;B.style.height=Q(&#x27;.lv&#x27;).clientHeight-p.offsetHeight-34+&#x27;px&#x27;;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width===w&amp;&amp;c.height===h)return;let img=null;if(c.dataset.on)img=g.getImageData(0,0,c.width,c.height);c.width=w;c.height=h;c.dataset.on=1;if(img)g.putImageData(img,0,0);g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin=&#x27;round&#x27;;g.lineWidth=26;};
+ onSize=fit;fit();requestAnimationFrame(fit);const z=()=&gt;{const s=c.offsetWidth?c.getBoundingClientRect().width/c.offsetWidth:1;return s||1;};
+ const pos=e=&gt;{const r=c.getBoundingClientRect(),k=z();return[(e.clientX-r.left)/k,(e.clientY-r.top)/k];};
+ c.onpointerdown=e=&gt;{down=true;last=pos(e);try{c.setPointerCapture(e.pointerId);}catch(_){}g.fillStyle=col;g.beginPath();g.arc(last[0],last[1],13,0,7);g.fill();};
+ c.onpointermove=e=&gt;{if(!down)return;const p=pos(e);g.strokeStyle=col;g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p;const n=Date.now();if(n-lastS&gt;250&amp;&amp;soundOn){lastS=n;osc(&#x27;sine&#x27;,600+Math.random()*700,null,0,.08,.05);}};
+ c.onpointerup=c.onpointercancel=()=&gt;{down=false;};
+ QA(&#x27;.lv-cr[data-c]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{col=b.dataset.c;QA(&#x27;.lv-cr&#x27;).forEach(x=&gt;x.classList.remove(&#x27;on&#x27;));b.classList.add(&#x27;on&#x27;);play(&#x27;pop&#x27;);const nm=COLORS.find(x=&gt;x[0]===col);speak(nm?nm[1]:L(&#x27;Чёрный&#x27;,&#x27;Қара&#x27;));});
+ Q(&#x27;#clr&#x27;).onclick=()=&gt;{g.clearRect(0,0,c.width,c.height);play(&#x27;pop&#x27;);again(Q(&#x27;#clr&#x27;),&#x27;hop&#x27;);};
+ cleanup=()=&gt;{onSize=null;};speak(L(&#x27;Рисуй пальчиком!&#x27;,&#x27;Саусақпен сурет сал!&#x27;));}
+
+/* подключаем вместо прежних */
+family=fam;
+const NEW={animals,moms,transport,who:whoThere,peek,halves,pairs,shadow2:shadow,puz4:puzzle,wake,bigsmall:bigSmall,wash,patches,pyramid,cbask:baskets,onemany:oneMany,face,body,family:fam,day,food:yum,bear,show:showme,sleep,shfind:shapeFind,shsort:shapeSort,shfun:shapeFun,bub:bubbles,xylo,paint};
+Object.keys(NEW).forEach(k=&gt;{if(GAMES[k])GAMES[k][3]=()=&gt;NEW[k]();});
+})();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -14486,6 +14886,9 @@ window.PVOICE={play,has,card,bind,refresh:refreshHave,PH};
    При выпуске новой версии — добавить запись В НАЧАЛО списка WN_LOG. */
 (function(){
 const WN_LOG=[
+ {v:49,d:'25.12.2026',it:[
+  ['🐻','«Малыши»: все 30 игр ожили. Зверята поют, спят в домике на дереве, купаются в ванне и обнимаются с мамами','«Бөбектер» бөлімі: барлық ойын жанданды. Жануарлар ән салады, ағаш үйде ұйықтайды, ваннада шомылады, аналарымен құшақтасады'],
+  ['🎻','Ксилофон играет вместе с оркестром зверят, а мишка по-настоящему ест','Ксилофон жануарлар оркестрімен бірге ойнайды, ал аю шынымен тамақ жейді']]},
  {v:48,d:'25.12.2026',it:[
   ['🗺️','Карта приключений нарисована заново: полянка, лес и академия, новые земли, сундуки и сокровища','Шытырман оқиғалар картасы қайта салынды: алаңқай, орман және академия, жаңа жерлер, сандықтар мен қазыналар'],
   ['🦊','У всех друзей из коллекции — новые красочные портреты','Жинақтағы барлық достардың жаңа түрлі-түсті суреттері бар'],
@@ -14855,6 +15258,8 @@ window.SPLASH={active:()=>false};
  const pics=[...new Set(Object.values(cats).flatMap(c=>Object.values(c)))].map(n=>'cat-'+n)
    .concat('zoo0 sounds flowers shapes0 family music count shapes river zoo words cave emo math abc logic nature space city final'.split(' ').map(n=>'loc-'+n),maps.map(m=>'world-'+m),maps.flatMap(m=>[1,2,3].map(i=>`prize-${m}-${i}`)),['chest-closed','chest-open','map-lock'],
      'tim push kryak tosha snezh ryzhik umka bonya ugol raduga leo drak pixel kosmo dino'.split(' ').map(n=>'pal-'+n)).map(n=>'art/'+n+'.webp?v=1');
+ // картинки живых игр для малышей (список собирается из art-src/cut-malyshi.py)
+ const LIVE="arena den domik ferma gorod-figur kontsert les noch nochnoy-dom piknik podvodny prud spalnya teatr transport utro vannaya vecher".split(' ').map(n=>'bg/m-'+n+'.webp?v=1').concat("amb apple apple2 b-blue b-green b-red b-yellow babushka ball balloon banana banana2 basket bear-1 bear-2 bear-3 bee-1 bee-2 bee-3 bike bird-1 bird-2 bird-3 blanket blueberry body-1 body-2 body-3 body-4 body-5 body-6 brat broccoli bub-blue bub-green bub-orange bub-pink bub-red bub-violet bub-yellow bucket burst bus butterfly calf cap car carrot carrot2 cat-1 cat-2 cat-3 cheese cheese2 cherry chick-1 chick-2 chick-3 cloth-1 cloth-2 cloth-3 cloth-4 cloth-5 cloth-6 cloud cookie cookie2 cow-1 cow-2 cow-3 crayon-blue crayon-dark crayon-green crayon-orange crayon-pink crayon-red crayon-violet crayon-yellow crib cucumber cucumber2 dedushka dino dog-1 dog-2 dog-3 door drop duck-1 duck-2 duck-3 duckling dyadya eat-1 eat-2 eat-3 eat-4 eraser face-1 face-2 face-3 face-4 face-5 face-6 fir fire fish flower foam frog-1 frog-2 frog-3 gift goat-1 goat-2 goat-3 grape grape2 greenapple hare-1 hare-2 hare-3 heli hen home-circle home-heart home-square home-star home-triangle horse-1 horse-2 horse-3 hug-cat hug-cow hug-dog hug-duck hug-hen hug-sheep jeans kitten lamb lemon lion-1 lion-2 lion-3 malysh mama melon melon2 milk milk2 mouse-1 mouse-2 mouse-3 mud o-butterfly o-cat o-chick o-dog o-frog o-pig o-unicorn o-whale orange orange2 owl-1 owl-2 owl-3 papa pear pear2 pig-1 pig-2 pig-3 plane plate pole puff puppy puz-car puz-cat puz-cow puz-dog puz-duck puz-frog puz-lion puz-plane puz-train ring-blue ring-green ring-orange ring-pink ring-red ring-violet ring-yellow rooster-1 rooster-2 rooster-3 rose rubber sestra sh-circle-1-blue sh-circle-1-green sh-circle-1-orange sh-circle-1-pink sh-circle-1-red sh-circle-1-violet sh-circle-1-yellow sh-circle-2-blue sh-circle-2-green sh-circle-2-orange sh-circle-2-pink sh-circle-2-red sh-circle-2-violet sh-circle-2-yellow sh-heart-1-blue sh-heart-1-green sh-heart-1-orange sh-heart-1-pink sh-heart-1-red sh-heart-1-violet sh-heart-1-yellow sh-heart-2-blue sh-heart-2-green sh-heart-2-orange sh-heart-2-pink sh-heart-2-red sh-heart-2-violet sh-heart-2-yellow sh-square-1-blue sh-square-1-green sh-square-1-orange sh-square-1-pink sh-square-1-red sh-square-1-violet sh-square-1-yellow sh-square-2-blue sh-square-2-green sh-square-2-orange sh-square-2-pink sh-square-2-red sh-square-2-violet sh-square-2-yellow sh-star-1-blue sh-star-1-green sh-star-1-orange sh-star-1-pink sh-star-1-red sh-star-1-violet sh-star-1-yellow sh-star-2-blue sh-star-2-green sh-star-2-orange sh-star-2-pink sh-star-2-red sh-star-2-violet sh-star-2-yellow sh-triangle-1-blue sh-triangle-1-green sh-triangle-1-orange sh-triangle-1-pink sh-triangle-1-red sh-triangle-1-violet sh-triangle-1-yellow sh-triangle-2-blue sh-triangle-2-green sh-triangle-2-orange sh-triangle-2-pink sh-triangle-2-red sh-triangle-2-violet sh-triangle-2-yellow sheep-1 sheep-2 sheep-3 ship shower soap sponge star strawberry strawberry2 sun sunflower tetya tomato tomato2 tractor train tree tub tulips whale".split(' ').map(n=>'art/m-'+n+'.webp?v=1'));
  const url=name=>'bg/'+name+'.webp?v=1';
  function page(id,i){
    const n=tales[id]?.[i];
@@ -14901,8 +15306,17 @@ window.SPLASH={active:()=>false};
      ahead=new Image();ahead.fetchPriority='low';ahead.src=url(next);
    }else ahead=null;
  };
+ /* сцена игры для малышей: цвет её неба продолжается за верхней панелью */
+ let skyEl=null;
+ window.NAVSCENE=(frame,color)=>{
+   if(frame&&frame!==cur)return;
+   if(!color){if(skyEl){skyEl.remove();skyEl=null;}return;}
+   if(!skyEl){skyEl=document.createElement('div');skyEl.className='game-bg visible';skyEl.style.transition='background-color .8s';document.body.appendChild(skyEl);}
+   skyEl.style.background=color;
+ };
  window.NAVBACKGROUND=(frame,category)=>{
    if(frame!==cur)return;
+   NAVSCENE(null,'');
    const name=games[curId]?.[category?.replace(/\uFE0F/g,'')];
    game(name?'game-'+name:null);
  };
@@ -14916,7 +15330,7 @@ window.SPLASH={active:()=>false};
    for(const cats of Object.values(games))for(const n of Object.values(cats))names.add('game-'+n);
    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    // сначала фоны, затем герои, карточки и значки
-   for(const file of [...maps.map(m=>url('map-'+m)),...SCENE.files,...pics,...[...names].map(url),...(window.ART_FILES||[]),...GAMEART.files]){
+   for(const file of [...(window.ART_FILES||[]),...maps.map(m=>url('map-'+m)),...SCENE.files,...pics,...LIVE,...[...names].map(url),...GAMEART.files]){
      while(navigator.onLine&&window.VOICE?.active())await wait(350);
      if(!navigator.onLine)return;
      try{const r=await fetch(file,{priority:'low'});if(r.ok)await r.arrayBuffer();}catch(e){}
