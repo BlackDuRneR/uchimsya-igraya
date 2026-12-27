@@ -2,7 +2,8 @@
 import * as T from 'three';
 import {geroy} from './geroy.js';
 import {svet,envir,Kino} from './svet.js';
-export const $=s=>document.querySelector(s),now=()=>performance.now()/1000,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=k=>k*k*(3-2*k),lin=k=>k,back=k=>1+2.9*Math.pow(k-1,3)+1.9*Math.pow(k-1,2),inn=k=>k*k,out=k=>1-(1-k)*(1-k),V=(x,y,z)=>new T.Vector3(x,y,z);
+let hold=0,shift=0,dirty=1;/* часы можно остановить: пауза в мультиках */export const TIME={pause(){if(!hold)hold=performance.now()/1000;},resume(){if(hold){shift+=performance.now()/1000-hold;hold=0;}},get paused(){return !!hold;},clear(){TW.length=0;}};
+export const $=s=>document.querySelector(s),now=()=>(hold||performance.now()/1000)-shift,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=k=>k*k*(3-2*k),lin=k=>k,back=k=>1+2.9*Math.pow(k-1,3)+1.9*Math.pow(k-1,2),inn=k=>k*k,out=k=>1-(1-k)*(1-k),V=(x,y,z)=>new T.Vector3(x,y,z);
 /* время */
 const TW=[];export const run=(d,f=()=>{},e=sm)=>new Promise(r=>TW.push({t:now(),d,f,e,r})),wait=d=>run(d);
 export const after=(d,f)=>wait(d).then(f);
@@ -19,7 +20,7 @@ export const ren=new T.WebGLRenderer({canvas:$('#c'),antialias:false,powerPrefer
 window.__ren=()=>{const i=ren.info;i.autoReset=false;i.reset();window.NR=0;return i.render;};export const sc=new T.Scene,cam=new T.PerspectiveCamera(36,1,.2,220),kino=new Kino(ren);sc.environment=envir(ren);export const S=svet(sc);S.set(0);
 export const view={az:0,el:.3,d:12,x:0,y:1,z:0,f:.5,w:.32,glow:.55,shake:0,sway:1};export const fit=(w,h)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(w/2/(t*cam.aspect),h/2/t);};
 let Q=0,onsz=()=>{};const QS=[{d:2,k:1,s:16},{d:1.6,k:1,s:12},{d:1.3,k:1,s:8},{d:1,k:0,s:6}],ACT=[];
-export function size(){const w=innerWidth,h=innerHeight,d=Math.min(window.DPR||QS[Q].d,devicePixelRatio||1);ren.setPixelRatio(d);ren.setSize(w,h,false);kino.on=!!QS[Q].k;kino.size(w*d|0,h*d|0);cam.aspect=w/h;cam.updateProjectionMatrix();onsz();}
+export function size(){const w=innerWidth,h=innerHeight,d=Math.min(window.DPR||QS[Q].d,devicePixelRatio||1);ren.setPixelRatio(d);ren.setSize(w,h,false);kino.on=!!QS[Q].k;kino.size(w*d|0,h*d|0);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=1;onsz();}
 /* частицы: конфетти, крошки, сердечки */
 const PN=220,CO=['#ffd447','#ff6b8b','#58c4ff','#7ddb5a','#c58bff','#ffffff'].map(c=>new T.Color(c));const heart=(()=>{const s=new T.Shape;s.moveTo(0,-.5);s.bezierCurveTo(-.9,.1,-.5,.75,0,.3);s.bezierCurveTo(.5,.75,.9,.1,0,-.5);const g=new T.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:3,curveSegments:10});g.translate(0,0,-.08);g.scale(.2,.2,.2);return g;})();
 function pool(g,m,n,k){const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;sc.add(o);return {o,k,p:[],n};}
@@ -80,7 +81,7 @@ export const whistle=(t=0,d=.5,v=.07)=>{for(const f of[622,740,932]){osc(f*.94,d
 export function music(sec,B=126){const b=60/B,N=[523,659,784,659,587,698,880,698,523,659,784,1047,880,784,659,587],L=[131,165,175,196];for(let i=0;i*b/2<sec;i++){tone(N[i%16],b*.42,i*b/2,.055,0,'triangle');if(i%2===0){tone(L[(i/8|0)%4],b*.8,i*b/2,.1,0,'sine');tone(150,.12,i*b/2,.15,50);}else noise(.05,.05,6000,3000,i*b/2);}}
 /* общий кадр */
 let pt=0,fr=0,ft=0;const c0=V(0,0,0);
-export function start(tick,onsize){onsz=onsize||onsz;size();addEventListener('resize',size);const f=()=>{const t=now(),real=t-pt,dt=cl(real||.016,.001,.05);pt=t;for(const a of TW.slice()){const k=cl((t-a.t)/a.d);a.f(a.e(k));if(k>=1){TW.splice(TW.indexOf(a),1);a.r();}}shoot(dt);tick(t,dt);for(const f of UPS)f(t,dt);for(const a of ACT)a.upd(dt,t);S.U.t.value=t;
+export function start(tick,onsize){onsz=onsize||onsz;size();addEventListener('resize',size);const f=()=>{if(hold&&!dirty){requestAnimationFrame(f);return;}dirty=0;const t=now(),real=t-pt,dt=cl(real||.016,.001,.05);pt=t;for(const a of TW.slice()){const k=cl((t-a.t)/a.d);a.f(a.e(k));if(k>=1){const i=TW.indexOf(a);if(i>=0){TW.splice(i,1);a.r();}}}shoot(dt);tick(t,dt);for(const f of UPS)f(t,dt);for(const a of ACT)a.upd(dt,t);S.U.t.value=t;
   const A=view.az+(CALM?0:Math.sin(t*.33)*.035*view.sway),e=view.el+(CALM?0:Math.sin(t*.26)*.012*view.sway),j=CALM?0:view.shake;c0.set(view.x+(Math.random()-.5)*j,view.y+(Math.random()-.5)*j,view.z);cam.position.set(c0.x+Math.sin(A)*Math.cos(e)*view.d,c0.y+Math.sin(e)*view.d,c0.z+Math.cos(A)*Math.cos(e)*view.d);cam.lookAt(c0);parts(dt);window.NR||kino.render(sc,cam,S.now.exp,view.glow+.3*S.now.night,view.f,view.w);
   if(!window.FILM&&real<.5){fr++;ft+=real;if(ft>2.2){const z=fr/ft;fr=ft=0;if(z<(Q<2?40:24)&&Q<3&&t>5&&!document.hidden){Q++;document.body.classList.toggle('lo',Q>1);size();for(const a of ACT)a.h.shells(QS[Q].s);if(Q>1){S.sun.shadow.mapSize.set(1024,1024);S.sun.shadow.map?.dispose();S.sun.shadow.map=null;}}}}requestAnimationFrame(f);};requestAnimationFrame(f);}
 export function dots(n,i){$('#dots').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join('');}
