@@ -1,0 +1,47 @@
+// «Ксилофон»: звёздочка показывает клавиши — получается песенка; играть можно и просто так
+import {T,$,now,CALM,mix,cl,sm,lin,back,inn,out,V,run,wait,after,snd,hush,say,tone,noise,xyl,box,bell,music,sc,cam,S,view,fit,start,burst,akter,stage,drop,dots,shot,ren} from './dvig.js';
+import {ostrov,rbox,rng} from './ostrov.js';import {tanec,stop,svoi} from './tanec.js';
+import {TAU,C,std,ph,me,cyl,sph,lathe,tube,tex,wood,fx,halo,fly,near,px,onplane,askOn,askText,boot,done,ui,GS,GH} from './fx.js';
+import {float,GN} from './fx.js';
+const O=ostrov(sc,{free:(x,z)=>!(Math.abs(x)<1.95&&z>.35&&z<2.85)&&!(Math.abs(x)<1.85&&Math.abs(z+1.15)<.5),n:12000,trees:[[-3.3,-3.1,1.25,1.05,1],[3.35,-3.0,1.2,1.1,0]]});
+const CO=['#ff3b45','#ff8a1f','#ffd21f','#46c93f','#22c1d6','#2f7dff','#9a4dff','#ff6fc0'],FQ=[523.25,587.33,659.26,698.46,783.99,880,987.77,1046.5];
+const WL=new T.MeshPhysicalMaterial({map:wood('#e3a765','#b27a42'),roughness:.42,clearcoat:.6}),GO=ph('#ffcf4a',{roughness:.2,metalness:.5});
+/* ---- ксилофон ---- */
+const XY=new T.Group;XY.position.set(0,.5,1.62);XY.rotation.x=.3;sc.add(XY);const BL=i=>2.2-i*.11,BX=i=>(i-3.5)*.445;
+for(const s of[-1,1]){const m=me(rbox(3.86,.13,.13,.05,3),WL,0,-.11,s*.58,XY);m.rotation.y=s*.1;}for(const s of[-1,1]){me(rbox(.16,.2,s<0?1.9:1.3,.06,4),WL,s*1.9,-.1,0,XY);for(const z of[-1,1]){const l=me(lathe([[0,0],[.075,0],[.09,.06],[.05,.12],[.06,.5],[0,.5]],20),WL,s*1.85,-.58,z*(s<0?.78:.5),XY);l.rotation.x=-.3;}}
+const BR=CO.map((c,i)=>{const g=new T.Group;g.position.set(BX(i),0,0);XY.add(g);const m=ph(c,{roughness:.16,emissive:C(c),emissiveIntensity:.05});me(rbox(.385,.1,BL(i),.045,4),m,0,.03,0,g);for(const s of[-1,1])me(sph(.04,16),GO,0,.085,s*(BL(i)/2-.2),g).scale.y=.6;return {g,m,i,y:0,v:0,gl:0,w:0,wv:0};});
+/* ---- барабанчики для зрителей ---- */
+const DR=[-1.42,-.475,.475,1.42].map((x,i)=>{const g=new T.Group;g.position.set(x,0,-1.15);sc.add(g);const b=new T.Group;g.add(b);const c=CO[i*2],c2=CO[i*2+1];me(cyl(.42,.42,.36,48),ph(c),0,.2,0,b);me(cyl(.43,.43,.06,48),ph('#fff6e6'),0,.37,0,b);me(cyl(.43,.43,.05,48),ph('#fff6e6'),0,.04,0,b);for(let k=0;k<10;k++){const a=k/10*TAU,m=me(rbox(.045,.3,.02,.008,1),ph(c2),Math.sin(a)*.423,.2,Math.cos(a)*.423,b);m.rotation.set(0,a,(k%2?1:-1)*.42,'YXZ');}return {g,b,sq:1,sv:0};});
+/* ---- палочки ---- */
+const ML=[-1,1].map(s=>{const g=new T.Group;sc.add(g);const st=me(cyl(.02,.026,1.0,12),WL,0,0,.5,g);st.rotation.x=Math.PI/2;me(sph(.105,28),ph(s<0?'#ff5d86':'#4b9bff',{roughness:.3}),0,0,0,g);return {g,s,p:V(s*.9,1.5,1.6),v:V(0,0,0),hit:0,to:s*.9};});
+/* звёздочка-подсказка */
+const SG=new T.Group,sm_=ph('#ffe04a',{emissive:C('#ffb81a'),emissiveIntensity:.6});sc.add(SG);me(GS,sm_,0,0,0,SG).scale.setScalar(.95);SG.visible=false;let sx=0,sk=1,sa=0,sb=0;
+/* ---- песенки (народные) ---- */
+const SO=[[[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]],[[2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,.5],[2,3]],[[0,1],[1,1],[2,1],[0,1],[0,1],[1,1],[2,1],[0,1],[2,1],[3,1],[4,2],[2,1],[3,1],[4,2]],[[3,1],[3,1],[3,1],[0,1],[1,1],[1,1],[0,2],[5,1],[5,1],[4,1],[4,1],[3,3]]];
+const H={},WHO=['duck','cat','bear','frog'];let mode='st',last=0,gen=0,rd=0,song=[],ix=0,L=[];const dist=()=>fit(4.14,5.3),SH=()=>({az:0,el:.46,d:dist(),x:0,y:.72,z:.45});
+const bw=i=>XY.localToWorld(V(BX(i),.09,.12));
+function hit(i){const b=BR[i];b.v-=1.5;b.wv+=(Math.random()<.5?-1:1)*1.2;b.gl=1;xyl(FQ[i],0,.24);box(FQ[i]/2,0,.05);const p=bw(i);float(GN,CO[i],p.clone().add(V(0,.15,.1)),{s:.75,d:1.6,h:1.35,w:.22,dz:-.5});burst(p.x,p.y+.05,p.z,7,.42,C(CO[i]).lerp(C('#fff'),.3),'b',.8);
+ const m=ML.reduce((a,c)=>Math.abs(c.to-p.x)<Math.abs(a.to-p.x)?c:a);m.to=p.x;m.p.x=mix(m.p.x,p.x,.75);m.hit=1;const o=ML.find(c=>c!==m);if(Math.abs(o.to-m.to)<.35)o.to=m.to+(m.s<0?.7:-.7);
+ const a=H[WHO[i/2|0]],d=DR[i/2|0];d.sv-=3;if(a&&!a.dance){if(a.s.jump<.02)a.hop(.3,.34);a.set({mouth:i%2?.95:.75,brow:.6});clearTimeout(a.tm);a.tm=setTimeout(()=>{if(!a.dance)a.set({mouth:0,brow:.1});},380);}}
+async function star(i,first){const g0=gen,a=sx,b=BX(i);SG.visible=true;if(first)sx=b;sa=a;sb=b;sk=0;await run(first?.4:.26,k=>{sk=k;},lin);if(gen===g0)sx=b;}
+async function round(g0,i){rd=i;mode='in';song=SO[L[i]];ix=0;askText('Нажимай!',['najimv']);if(!i)say('najimv');await wait(i?.3:.7);if(gen!==g0)return;tone(900,.3,0,.07,1700);await star(song[0][0],true);if(gen!==g0)return;mode='play';last=now();}
+function press(i){hit(i);last=now();if(mode!=='play'||i!==song[ix][0])return;const g0=gen,p=bw(i);burst(p.x,p.y+.55,p.z,5,.5,C('#ffe27a'),'b',.9);ix++;if(ix<song.length)star(song[ix][0]);else{mode='win';SG.visible=false;after(.55,()=>gen===g0&&play(g0));}}
+/* песенка звучит целиком, все танцуют */
+async function play(g0){dots(3,rd+1);burst(0,2.4,.4,26,1);for(const n of WHO)H[n].joy=1;say(['molodec','umnica','ura'][rd]);await wait(.95);if(gen!==g0)return;const BT=.33;tanec(WHO.map(n=>H[n]),now());WHO.forEach(n=>{const a=H[n],f=a.dance;a.dance=(t,x)=>{f(t,x);x.s.jump*=.7;};});for(let q=0;q<2;q++)for(const [i,l] of song){hit(i);if(l>=2)box(FQ[i]/4,0,.08);await wait(BT*l*(q?.86:1));if(gen!==g0)return;}await wait(.5);if(gen!==g0)return;if(rd===2)return fin(g0);WHO.forEach((n,i)=>{svoi(H[n]);H[n].turn(-DR[i].g.position.x*.12);H[n].look=()=>SG.visible?SG.position:cam.position;});round(g0,rd+1);}
+async function fin(g0){mode='fin';askOn(0);S.start();run(2.2,k=>S.set(1,k));shot({az:0,el:.36,d:dist()*1.0,x:0,y:.95,z:.2},1);say('sam');music(9);tanec(WHO.map(n=>H[n]),now());/* волны по клавишам */for(let w=0;w<9;w++)for(let i=0;i<8;i++)after(w*.95+i*.07,()=>{if(gen!==g0)return;const j=w%2?7-i:i,b=BR[j];b.v-=1.1;b.gl=1;if(i%2===0){const p=bw(j);float(GN,CO[j],p.clone().add(V(0,.15,0)),{s:.8,d:2,h:1.8,w:.25,dz:-.6});}ML[j<4?0:1].to=bw(j).x;if(i%4===0)ML[j<4?0:1].hit=1;});for(let i=0;i<5;i++)after(.4+i*1.8,()=>gen===g0&&burst((Math.random()-.5)*2.6,3.2,0,24,1.05));after(4.4,()=>gen===g0&&shot({az:.24,el:.32,d:dist()*.98,x:0,y:.95,z:.2},.6));await wait(9.2);if(gen!==g0)return;stop(WHO.map(n=>H[n]),cam,(a,i)=>-DR[i].g.position.x*.12);mode='end';done();}
+function begin(){const g0=++gen;hush();SG.visible=false;L=[0,1,2+(Math.random()*2|0)];dots(3,0);askText('Нажимай!',['najimv']);home();if(S.now.night>.05||S.now.sd[0]<-6){S.start();run(1,k=>S.set(0,k));}shot(SH(),1.3);mode='in';after(.4,()=>gen===g0&&round(g0,0));}
+function home(){WHO.forEach((n,i)=>{const a=H[n];svoi(a);a.g.position.set(DR[i].g.position.x,.4,-1.15);a.turn(-DR[i].g.position.x*.12);stage(a);a.look=()=>SG.visible?SG.position:cam.position;});}
+/* несколько пальцев сразу, можно вести по клавишам */
+const PT={},pick=e=>{let r=-1,m=1e9;for(let i=0;i<8;i++){const [x0,y0]=px(XY.localToWorld(V(BX(i),.09,-BL(i)/2))),[x1,y1]=px(XY.localToWorld(V(BX(i),.09,BL(i)/2)));if(e.clientY<Math.min(y0,y1)-14||e.clientY>Math.max(y0,y1)+22)continue;const k=cl((e.clientY-y0)/(y1-y0)),d=Math.abs(e.clientX-mix(x0,x1,k));if(d<m){m=d;r=i;}}return m<innerWidth*.085?r:-1;};
+$('#c').addEventListener('pointerdown',e=>{if(mode==='st'||mode==='fin')return;const i=pick(e);if(i>=0){PT[e.pointerId]=i;if(mode==='win')hit(i);else press(i);return;}const a=near(e,WHO.map(n=>H[n]),a=>a.eyes(),innerWidth*.12);if(a&&!a.dance){const k=WHO.indexOf(a.name)*2;hit(k);last=now();}});
+addEventListener('pointermove',e=>{if(!(e.pointerId in PT)||mode==='st'||mode==='fin')return;const i=pick(e);if(i>=0&&i!==PT[e.pointerId]){PT[e.pointerId]=i;if(mode==='win')hit(i);else press(i);}});const up=e=>{delete PT[e.pointerId];};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+/* ---- кадр ---- */
+const q3=V(0,0,0);function tick(t,dt){O.upd(t,S.now.night);fx(t,dt);const n=4,h=dt/n,g=mode==='play'||(mode==='in'&&SG.visible)?song[ix]&&song[ix][0]:-1;for(const b of BR){for(let i=0;i<n;i++){b.v+=(-520*b.y-15*b.v)*h;b.y+=b.v*h;b.wv+=(-420*b.w-12*b.wv)*h;b.w+=b.wv*h;}b.g.position.y=b.y;b.g.rotation.z=b.w*.7;b.gl=Math.max(0,b.gl-dt*2.6);const hint=b.i===g&&mode==='play'?.22+.2*Math.sin(t*5):0;b.m.emissiveIntensity=.05+b.gl*.9+Math.max(0,hint);}
+ DR.forEach((d,i)=>{for(let k=0;k<n;k++){d.sv+=(-260*(d.sq-1)-11*d.sv)*h;d.sq+=d.sv*h;}const q=cl(d.sq,.75,1.2);d.b.scale.set(1/Math.sqrt(q),q,1/Math.sqrt(q));const a=H[WHO[i]];if(a)a.g.position.y=.4*q;});
+ if(SG.visible){const x=sk<1?mix(sa,sb,sm(sk)):sx;q3.set(x,.5+(sk<1?.55*4*sk*(1-sk):.07*Math.abs(Math.sin(t*4.5))),.1);XY.localToWorld(q3);SG.position.copy(q3);SG.rotation.y=t*2.4;SG.rotation.x=-.2;}
+ for(const m of ML){m.hit=Math.max(0,m.hit-dt*5.5);const u=m.hit,y=.95+.05*Math.sin(t*2+m.s)-.42*Math.pow(u,.7);for(let i=0;i<n;i++){m.v.x+=((m.to-m.p.x)*320-30*m.v.x)*h;m.p.x+=m.v.x*h;}m.g.position.set(m.p.x,y,1.72);m.g.rotation.set(-.62+.5*u,m.s*-.16+m.v.x*.02,0);}
+ if(mode==='play'&&t-last>5&&!(t-(SG.hn||0)<2)){SG.hn=t;tone(700,.1,0,.05,1000);star(song[ix][0]);BR[song[ix][0]].v-=.5;}}
+Object.assign(view,SH(),{f:.52,w:.52,glow:.55});start(tick,()=>{if(mode==='st')view.d=dist()*.98;else if(shot.o&&mode!=='fin')shot.o.d=dist();});view.d=dist()*.98;
+ui.ready=Promise.all(WHO.map(async n=>{const a=await akter(n);a.scale(.5);H[n]=a;a.wag=.25;})).then(()=>{home();WHO.forEach(n=>H[n].s.yaw=H[n].t.yaw);dots(3,0);after(.5,()=>{if(mode==='st')H.cat.wave(4);});});
+boot({voices:['najimv','molodec','umnica','ura','sam'],ask:['najimv'],go(){begin();},again(){begin();}});
+window.K3={H,BR,view,S,scr:px,press,bw,get mode(){return mode},get rd(){return rd},get left(){return song.length-ix},good(){press(song[ix][0])}};
