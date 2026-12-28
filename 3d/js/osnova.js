@@ -24,3 +24,11 @@ export const tanec=(FG,t,dt)=>{for(const o of FG){o.tik(t,dt);if(o.t0){const s=M
 export const ubrat=FG=>{FG.forEach(o=>{o.removeFromParent();o.t0=0;o.rad=0;});FG.length=0;};
 export const syad=(gen,g0)=>{if(S.now.night>.05){S.start();run(1,k=>{if(gen()===g0)S.set(0,k);});}};
 export const mesh=(a)=>[...a].sort(()=>Math.random()-.5);
+/* три площадки с цифрами-ответами: OTV(N,k) → массив, у каждой .n, .C; pok(ok,op,через сколько) показывает */
+export const CCH=['#ff4d6d','#ff8a1f','#2f7bff','#2fa45a','#8a4bff'];
+export const otvety=(N,k=3,h=.62,R=.46)=>{const PD=Array.from({length:k},(_,i)=>{const g=ploshch(CP[i],R);g.to=g.s=0;g.stav=n=>{if(g.C)g.C.free();g.n=n;g.C=null;if(n===null)return;const c=chislo(N,n,h,CCH[i],1);g.b.add(c);c.position.set(0,h/2+.14,0);g.C=c;};return g;});
+PD.mest=(sh,z)=>PD.forEach((g,i)=>g.position.set((i-(k-1)/2)*sh,.03,z));PD.pok=(ok,op,d=.4)=>PD.forEach((g,i)=>{g.stav(op[i]);g.busy=0;g.sh=0;g.C.scale.setScalar(.001);after(d+i*.13,()=>{if(!ok())return;g.to=1;run(.4,q=>{if(ok()&&g.C)g.C.scale.setScalar(Math.max(.001,q));},back);g.v-=3;tone(480+i*90,.07,0,.07,760);});});PD.uh=()=>PD.forEach(g=>g.to=0);PD.sbros=()=>PD.forEach(g=>{g.C=null;g.to=0;g.sh=0;g.busy=0;});PD.tik=(t,dt)=>PD.forEach(g=>{g.tik(t,dt);if(g.C)g.C.tik(t,dt);});return PD;};
+/* похожие числа для ответов */
+export const ryad=(n,k=3,a=0,b=10,d=3)=>{const L=[];for(let x=a;x<=b;x++)if(x!==n&&Math.abs(x-n)<=d)L.push(x);return mesh([n,...mesh(L).slice(0,k-1)]);};
+/* кружок-табличка для числа или вопросика */
+export const tablo=(r,p,x,y,z)=>{const g=new T.Group;g.position.set(x,y,z);p.add(g);const o=me(cyl(r,r,.05,48),ph('#ffffff',{roughness:.3,emissive:C('#fff6e0'),emissiveIntensity:.15}),0,0,0,g);o.rotation.x=Math.PI/2;const k=me(new T.TorusGeometry(r,r*.11,12,56),ph('#ffc53d',{roughness:.3}),0,0,.02,g);const q=vopros(r*1.75);q.position.z=.06;g.add(q);g.q=q;g.C=null;g.stav=(N,n,c)=>{if(g.C)g.C.free();g.C=null;q.visible=n===null;if(n===null)return;const m=chislo(N,n,r*1.15,c);g.add(m);m.position.z=.06;g.C=m;};g.ch=()=>{g.C=null;q.visible=true;};g.tik=(t,dt)=>{q.scale.setScalar(1+.08*Math.sin(t*4));if(g.C)g.C.tik(t,dt);};return g;};

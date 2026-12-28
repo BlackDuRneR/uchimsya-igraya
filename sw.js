@@ -1,5 +1,5 @@
 // Учимся играя — работа без интернета
-const CACHE='uchimsya-igraya-v71';
+const CACHE='uchimsya-igraya-v72';
 const VCACHE='uchimsya-voice-v1'; // записи голоса: качаются один раз и не удаляются при обновлении
 const BCACHE='uchimsya-bg-v1';
 const DCACHE='uchimsya-3d-v1'; // герои, звуки и библиотека живых игр 3D: поменялись файлы — поднять номер
