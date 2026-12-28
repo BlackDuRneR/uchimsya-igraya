@@ -1,0 +1,12 @@
+// «Птицы, рыбы и звери»: гнездо, море и лес
+import {T,$,now,CALM,mix,cl,sm,lin,back,inn,out,V,run,wait,after,snd,hush,say,tone,noise,xyl,bell,music,sc,cam,S,view,fit,start,burst,dots,shot} from './dvig.js';
+import {ostrov,rbox,rng} from './ostrov.js';import {TIMES} from './svet.js';import {AZ,GLAS,SLOVA,SW as SLW,SYV,mod} from './bukvar.js';
+import {TAU,C,std,ph,me,cyl,sph,lathe,tube,tex,wood,fx,halo,near,px,askOn,askText,boot,done,ui,puffs,drops,float,GH,GN} from './fx.js';
+import {LS,NT,DRV,cvb,nabor,chislo,vopros,pruz,CP,ploshch,tryas,upal,ushel,prygnul,serdca,verno,neverno,final,tanec,ubrat,syad,mesh} from './osnova.js';
+import './mini6.js';import {razlozhi,DEK,chisto} from './razlozhi.js';
+const MES=l=>l?[[-3.0,.05,-.5,1.05],[0,.05,-1.75,1.1],[3.0,.05,-.5,1.05]]:[[0,.05,-2.75,1.02],[-1.13,.05,.0,.97],[1.13,.05,.0,.97]],PI_=l=>l?[0,.04,1.95]:[0,.04,2.45],O=ostrov(sc,{free:chisto(MES,PI_,1.05),n:9800,trees:[[-4.4,-3.6,1.2,1.0,1],[4.4,-3.5,1.2,1.0,0]]});puffs(30,{up:.4});
+const IT=[[0,['orel','rn_orel',.95],['popugay','rn_popugay',.95],['lebed','rn_lebed',.85],['pingvin','rn_pingvin'],['sova','rn_sova',.78],['sinica','rn_ptica',.95]],[1,['ryba','rn_ryba'],['akula','rn_akula',1.0],['rybka2','rn_ryba1',1.0],['ezhryba','rn_ezhryba',1.0]],[2,['lisa','rn_lisa'],['medved','rn_medved'],['volk','rn_volk'],['zayac','rn_zayac',.95],['belka','rn_belka'],['slon','rn_slon',.88],['lev','rn_lev']]].flatMap(([z,...L])=>L.map(([m,v,s])=>({m,z,v,s:s||1})));
+/* низкая полянка: ничего не закрывает табличку «Птицы» */const polyana=(g,R)=>{me(cyl(R-.03,R-.03,.03,60),std('#7fcf55',{roughness:.95}),0,.145,0,g);const G=[std('#3f9f4a',{roughness:.85}),std('#55b852',{roughness:.85})];for(const [x,z,r,k] of[[-.7,-.42,.17,0],[-.42,-.68,.2,1],[-.06,-.78,.17,0],[.3,-.74,.2,1],[.62,-.52,.18,0]]){const m=me(sph(r,20),G[k],x*R,.2,z*R,g);m.scale.y=.95;}for(const [x,z,s] of[[.8,.0,1],[-.82,.05,.8]]){me(cyl(.03*s,.04*s,.1,12),std('#fff3dc'),x*R,.2,z*R,g);const h=me(new T.SphereGeometry(.085*s,22,12,0,TAU,0,Math.PI/2),ph('#f0483c',{roughness:.3}),x*R,.24,z*R,g);h.scale.y=.85;}};
+razlozhi({O,IT,na:3,q:'rz_bf',t:'Птица, рыба или зверь?',R:1.05,tw:1.4,ms:.6,SL:[[0,.32],[-.52,.04],[.52,.04]],ZN:[{w:'Птицы',c:'#4aa0e8',b:DEK.gnezdo},{w:'Рыбы',c:'#1f86d8',b:DEK.more},{w:'Звери',c:'#3f9a4a',b:polyana}],
+ mesta:MES,pi:PI_,nr:.25,
+ SHV:()=>({az:0,el:LS()?.44:.62,d:fit(LS()?8.2:4.4,LS()?4.5:7.1),x:0,y:LS()?.58:.45,z:LS()?.0:-.1}),FN:l=>({m:['koshka','enot','sobaka'],p:l?[[-1.3,.03,1.8],[0,.2,1.6],[1.3,.03,1.8]]:[[-1.2,.03,2.35],[0,.2,2.45],[1.2,.03,2.35]],s:[.95]})});
