@@ -82,3 +82,4 @@ export function domik(){const R=rng(211),g=new T.Group,L=LOG(),P=PL(),D=DK();zem
  for(const [x,z,f,n] of[[3.4,-4.4,el,1],[5.6,-3.8,el,1],[7.6,-4.6,dub,1],[9.6,-3.6,el,1],[12,-4.4,el,0],[-6.4,-3.6,el,1],[-8.2,-4.4,dub,1],[-10.2,-3.8,el,1],[-12.4,-4.6,el,0],[1.4,-7.6,el,0],[-1.6,-8.4,el,0],[-4.6,-7.8,el,0],[4.6,-7,el,0],[7,-7.6,el,0],[9.4,-7.4,dub,0],[-7.4,-7.4,el,0],[-9.8,-7.6,el,0],[12,-8,el,0]]){const t=f(R,!!n);t.position.set(x,HILL(x,z)-.03,z);if(z<-7)t.scale.multiplyScalar(1.6);g.add(t);}
  for(const [x,z,c] of[[1.45,-1.75,'#ff2f4a'],[-5.3,-1.7,'#ff2f4a'],[6.6,-2.3,null],[-7.4,-2.1,'#5a4fd8']]){const b=kust(R,undefined,c);b.position.set(x,HILL(x,z),z);b.scale.setScalar(.85+R()*.3);g.add(b);}for(let i=0;i<7;i++)grib(g,3+i*1.3*(i%2?1:-1)*1.2,-1.3-R()*.9,.8+R()*.7,['#ff4f4a','#ff8a3d','#c8642f'][i%3]);
  g.tick=()=>{};return g;}
+export {krovat,odeyalo,flow,cloth,patch,okno,vid,komnata,check};
