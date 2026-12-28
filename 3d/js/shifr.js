@@ -1,0 +1,35 @@
+// «Шифровка»: у каждого зверька своё число — разгадай код и открой сундук
+import {T,$,now,CALM,mix,cl,sm,lin,back,inn,out,V,run,wait,after,snd,hush,say,tone,noise,xyl,bell,music,sc,cam,S,view,fit,start,burst,dots,shot} from './dvig.js';
+import {ostrov,rbox,rng} from './ostrov.js';import {TIMES} from './svet.js';import {AZ,GLAS,SLOVA,SW as SLW,SYV,mod} from './bukvar.js';
+import {TAU,C,std,ph,me,cyl,sph,lathe,tube,tex,wood,fx,halo,near,px,askOn,askText,boot,done,ui,puffs,drops,float,GH,GN} from './fx.js';
+import {LS,NT,DRV,cvb,nabor,chislo,vopros,pruz,CP,ploshch,tryas,upal,ushel,prygnul,serdca,verno,neverno,final,tanec,ubrat,syad,mesh} from './osnova.js';
+import './mini9.js';import {CCH,otvety} from './osnova.js';import {mini} from './mini3.js';
+const PZ=-.95,TY=.18,O=ostrov(sc,{free:(x,z)=>!(Math.abs(x)<1.5&&Math.abs(z-PZ)<1.25)&&!(Math.hypot(x-1.85,z-PZ)<1.35)&&!(Math.abs(x)<2.1&&z>.6&&z<3.0),n:11500,trees:[[-4.0,-3.5,1.1,1.0,1],[4.0,-3.4,1.1,1.0,0]]}),par=puffs(26,{up:.4}),N=nabor(.15),N2=nabor(.15);
+const IM=['koshka','sobaka','zayac','lisa','medved','lyagushka','lev','svinya'];
+/* ---- доска-подсказка: зверёк = число ---- */
+const DO=new T.Group;sc.add(DO);{const d=DRV();me(rbox(3.62,1.32,.12,.1,5),d,0,0,-.04,DO);me(rbox(3.42,1.12,.06,.08,5),ph('#fff6df',{roughness:.5}),0,0,.04,DO);for(const x of[-1.45,1.45])me(cyl(.06,.07,3.4,14),d,x,-1.5,-.12,DO);}
+const KX=i=>(i-2)*.68,KG=[];
+/* ---- полочка с кодом и сундук ---- */
+const TU=new T.Group;TU.position.set(0,0,PZ);sc.add(TU);TU.k=TU.v=0;me(lathe([[0,-.02],[1.18,-.02],[1.24,.04],[1.22,.12],[1.14,TY-.01],[0,TY-.01]],72),ph('#b98aff',{roughness:.4}),0,0,0,TU);const SU=mini('sunduk');sc.add(SU);SU.position.set(0,TY,PZ);SU.scale.setScalar(1.06);
+const KO=new T.Group;sc.add(KO);const SL=[];const YC=()=>LS()?[1.42,1.68]:[2.72,1.62];
+const otv=otvety(N,3,.66,.5),PD=otv,mest=()=>{PD.mest(LS()?1.5:1.2,LS()?1.6:2.15);const [a,b]=YC(),l=LS();DO.position.set(l?-1.8:0,a,l?PZ+.1:PZ-.55);DO.rotation.y=l?.16:0;DO.scale.setScalar(l?.9:.98);KO.position.set(l?1.85:0,b,PZ+.62);KO.scale.setScalar(l?.84:1);TU.position.x=SU.position.x=l?1.85:0;SU.scale.setScalar(l?.9:1.06);};mest();
+let mode='st',gen=0,last=0,rd=0,KL=[],NU=[],CO=[],pos=0;const FG=[],N_=5,SHV=()=>({az:0,el:LS()?.16:.2,d:fit(4.4,LS()?4.9:6.9),x:0,y:LS()?1.12:1.62,z:.1}),hl=halo(.62,'#fff0a0');
+function ubor(){KG.forEach(o=>{o.c.free();o.h.removeFromParent();});KG.length=0;SL.forEach(s=>{if(s.c)s.c.free();s.h.removeFromParent();s.g.removeFromParent();});SL.length=0;PD.sbros();}
+function sdelat(){KL.forEach((a,i)=>{const h=mod(IM[a],'k');DO.add(h);h.position.set(KX(i),-.04,.2);h.rotation.set(.12,0,0);h.scale.setScalar(.56);const c=chislo(N2,NU[i],.34,CCH[i]);DO.add(c);c.position.set(KX(i),-.33,.14);KG.push({h,c});});const L=CO.length;CO.forEach((k,i)=>{const g=new T.Group;KO.add(g);g.position.x=(i-(L-1)/2)*.78;me(rbox(.7,1.02,.1,.1,5),ph('#ffffff',{roughness:.3}),0,.12,0,g);const f=me(rbox(.52,.44,.05,.06,4),ph('#dfe6fa',{roughness:.4}),0,-.12,.05,g);const h=mod(IM[KL[k]],'c'+i);g.add(h);h.position.set(0,.14,.16);h.rotation.set(.12,0,0);h.scale.setScalar(.54);const q=vopros(.42);g.add(q);q.position.set(0,-.12,.12);SL.push({g,h,f,q,c:null,k:0,v:0});});}
+async function round(g0){const ok=()=>gen===g0;mode='in';dots(N_,rd);ubor();SU.open=0;KL=mesh([0,1,2,3,4,5,6,7]).slice(0,5);NU=mesh([1,2,3,4,5,6,7,8,9]).slice(0,5);const L=rd<2?3:4;CO=mesh([0,1,2,3,4]).slice(0,L);pos=0;sdelat();KG.forEach((o,i)=>{o.h.v=4;o.c.scale.setScalar(.001);after(.1+i*.1,()=>ok()&&run(.3,k=>o.c.scale.setScalar(Math.max(.001,back(k))),lin));tone(480+i*70,.06,i*.1,.05,700);});if(!rd)say('sf_q','sf_a');else say('sf_q');askText('Расшифруй код!',['sf_q','sf_a']);await wait(.9);if(!ok())return;vybor(ok);await wait(.7);if(!ok())return;mode='play';last=now();}
+const nado=()=>NU[CO[pos]];
+function vybor(ok){const w=mesh(NU.filter(n=>n!==nado())).slice(0,2);PD.pok(ok,mesh([nado(),...w]),.05);}
+async function tap(p){if(mode!=='play'||p.busy)return;const g0=gen,ok=()=>gen===g0;last=now();hl.on=false;p.v-=5;const s=SL[pos];
+ if(p.n!==nado()){p.busy=1;neverno();say('sf_no');KG[CO[pos]].h.v=6;s.h.v=5;await tryas(ok,p);if(!ok())return;await wait(.35);if(ok())p.busy=0;return;}
+ mode='act';xyl(NT[pos*2],0,.16);xyl(NT[pos*2]*1.5,.1,.1);s.q.visible=false;s.c=chislo(N2,p.n,.4,CCH[CO[pos]]);s.g.add(s.c);s.c.position.set(0,-.12,.12);s.k=0;s.v=7;s.h.v=6;const w=s.g.localToWorld(V(0,0,.3));burst(w.x,w.y,w.z,12,.6);pos++;PD.uh();
+ if(pos<CO.length){await wait(.45);if(!ok())return;vybor(ok);await wait(.55);if(!ok())return;mode='play';last=now();return;}
+ verno(rd);dots(N_,rd+1);say('sf_ok');SL.forEach((s,i)=>after(i*.12,()=>ok()&&(s.h.v=6)));await wait(.7);if(!ok())return;/* код верный — сундук открывается */await run(.4,k=>{if(ok())KO.position.y=YC()[1]+(LS()?0:.0)+.0*k;},lin);SU.open=1;SU.v=5;for(let k=0;k<5;k++)xyl(NT[3+k],k*.09,.12);tone(200,.5,0,.07,520);after(.35,()=>{if(ok()){burst(SU.position.x,1.15,PZ+.6,30,1.2,C('#ffd23f'));}});serdca(ok,SU.position.x,LS()?1.3:1.6,PZ+1.0,1.3);await wait(2.7);if(!ok())return;SU.open=0;await wait(.5);if(!ok())return;rd++;if(rd===N_){fin(g0);return;}round(g0);}
+async function fin(g0){const ok=()=>gen===g0;mode='fin';SU.open=1;const P=(LS()?[[-2.4,.4],[-1.25,1.4],[1.25,1.4],[2.4,.4]]:[[-1.4,.9],[-.72,2.0],[.72,2.0],[1.4,.9]]).map(p=>V(p[0],.04,p[1]));if(await final(ok,FG,['koshka','zayac','lisa','sobaka'].map(m=>mod(m,'f')),P,[.95])){mode='end';done();}}
+function begin(){const g0=++gen;hush();rd=0;ubor();SU.open=0;ubrat(FG);syad(()=>gen,g0);shot(SHV(),1.4);mode='in';after(.3,()=>gen===g0&&round(g0));}
+$('#c').addEventListener('pointerdown',e=>{if(mode!=='play')return;const m=Math.min(innerWidth,innerHeight),d=near(e,PD,g=>g.position.clone().add(V(0,.45,0)),m*.17);if(d){tap(d);return;}if(near(e,[TU],()=>V(SU.position.x,1.2,PZ),m*.4)){last=now();say('sf_a');KG[CO[pos]].h.v=5;SL[pos].h.v=5;}});
+function tick(t,dt){O.upd(t,S.now.night);fx(t,dt);SU.tik(t,dt);KG.forEach((o,i)=>{o.h.tik(t,dt);o.c.tik(t,dt);});SL.forEach((s,i)=>{const cur=mode==='play'&&i===pos;s.h.tik(t,dt);s.g.position.y=mix(s.g.position.y,cur?.08+.03*Math.sin(t*5):0,Math.min(1,dt*9));s.f.material.color.set(cur?'#ffe07a':s.c?'#c9f4d0':'#dfe6fa');s.q.scale.setScalar(cur?1.08+.1*Math.sin(t*5):.85);if(s.c){const j=pruz(s,dt,200,9);s.c.scale.setScalar(1+j*.6);s.c.tik(t,dt);}});PD.tik(t,dt);tanec(FG,t,dt);
+ if(mode==='play'&&t-last>7){const g=PD.find(g=>g.n===nado());hl.on=true;hl.at(V(g.position.x,.2,g.position.z),.03,.95);if(t-(hl.n||0)>1.7){hl.n=t;g.v-=4;KG[CO[pos]].h.v=5;}if(t-last>14){last=t-7.2;say('sf_a');}}else hl.on=false;}
+S.set(0);Object.assign(view,SHV(),{f:.5,w:.65,glow:.5});start(tick,()=>{mest();if(mode==='st')Object.assign(view,SHV());else shot(SHV(),3);});
+KL=[0,1,2,3,4];NU=[3,7,1,5,8];CO=[1,3,0];sdelat();PD.pok(()=>1,[7,5,2],0);dots(N_,0);ui.ready=Promise.resolve();
+boot({voices:['ura','umnica','sf_q','sf_a','sf_no','sf_ok'],ask:['sf_q'],go(){begin();},again(){begin();}});
+window.K3={tap,PD,nado,get pos(){return pos},view,S,scr:px,V,get mode(){return mode},get rd(){return rd}};
