@@ -1,0 +1,6 @@
+// Доска на подставке посреди поляны: рамка, ножки, лицевая плоскость P (на ней рисуют и двигают)
+import {T,V,cl,mix,cam} from './dvig.js';import {rbox} from './ostrov.js';import {C,std,ph,me,cyl,sph,tex,wood} from './fx.js';
+const RC=new T.Raycaster,PL=new T.Plane,Q=new T.Vector2;
+export const doska=o=>{const {w,h}=o,g=new T.Group,r=o.r||new T.MeshPhysicalMaterial({map:wood('#e2a868','#b07840'),roughness:.5,clearcoat:.35});me(rbox(w+.3,h+.3,.14,.09,5),r,0,0,-.09,g);const m=o.mat||ph(o.c||'#ffffff',{roughness:.5,emissive:C(o.c||'#ffffff'),emissiveIntensity:.3});const f=me(rbox(w,h,.06,.06,4),m,0,0,0,g);for(const s of[-1,1]){me(cyl(.06,.075,o.leg||2.4,14),r,s*(w*.36),-h/2-(o.leg||2.4)/2+.1,-.16,g);}const P=new T.Group;P.position.z=.032;g.add(P);g.P=P;g.f=f;g.loc=e=>{Q.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);RC.setFromCamera(Q,cam);P.updateWorldMatrix(true,false);const n=V(0,0,1).transformDirection(P.matrixWorld),p=P.getWorldPosition(V(0,0,0));PL.setFromNormalAndCoplanarPoint(n,p);const k=RC.ray.intersectPlane(PL,V(0,0,0));return k?P.worldToLocal(k):null;};return g;};
+/* четыре площадки: стоя — в ряд, лёжа — по две с боков */
+export const PX4=(i,l,n=4)=>n===4?(l?[-3.15,-2.12,2.12,3.15][i]:(i-1.5)*.925):(l?[-2.75,2.75,0][i]:(i-1)*1.2);
