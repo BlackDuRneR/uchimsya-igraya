@@ -1,0 +1,12 @@
+// Искры, соломинки, брызги: лёгкие запасы частиц для сказок (вызывать tick(dt), clear())
+import {T,V,sc} from './dvig.js';import {TAU,C,std,ph} from './fx.js';
+export const pool=(n,mk)=>{const L=[...Array(n)].map(()=>{const m=mk();m.visible=false;m.castShadow=false;m.l=0;sc.add(m);return m;});let j=0;return {add(x,y,z,v,l,s=1){const m=L[j++%n];m.position.set(x,y,z);m.v=v;m.l=m.L=l;m.s=s;m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);m.visible=true;},clear(){L.forEach(m=>{m.l=0;m.visible=false;});},warm(){L[0].visible=true;},tick(dt,g,sp){for(const m of L){if(!m.visible)continue;m.l-=dt;if(m.l<=0){m.visible=false;continue;}m.v.y-=g*dt;m.position.addScaledVector(m.v,dt);if(m.position.y<.04){m.position.y=.04;m.v.set(0,0,0);}else if(sp){m.rotation.x+=dt*5;m.rotation.z+=dt*4;}m.scale.setScalar(m.s*Math.min(1,m.l/m.L*2.5));}}};};
+const cyc=(g,M)=>{let i=0;return()=>new T.Mesh(g,M[i++%M.length]);};
+const IP=pool(120,cyc(new T.SphereGeometry(.03,10,8),['#ffd84a','#ff9a2a','#fff2b0'].map((c,i)=>new T.MeshBasicMaterial({color:C(c).multiplyScalar(i===2?2.2:1.7)}))));
+const SP=pool(80,cyc(new T.CylinderGeometry(.009,.013,.24,5),['#f3d67a','#d9a840','#fbe9ae'].map(c=>std(c,{roughness:.9}))));
+const BP=pool(110,cyc(new T.SphereGeometry(.045,12,10),['#8fd8ff','#5fc0f8','#e8f8ff'].map(c=>ph(c,{roughness:.05,emissive:C('#4ab4ff'),emissiveIntensity:.25}))));
+export const iskr=(x,y,z,n=14,k=1,s=1)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,u=(1.0+Math.random()*2.2)*k;IP.add(x,y,z,V(Math.cos(a)*u,Math.sin(a)*u+1.0,Math.random()*1.2),.5+Math.random()*.6,(.7+Math.random()*.9)*s);}};
+/* волшебная пыльца столбом */export const pyl=(x,y,z,n=6,r=.6)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU;IP.add(x+Math.cos(a)*r,y+Math.random()*1.4,z+Math.sin(a)*r*.7,V(-Math.sin(a)*.8,1.2+Math.random()*1.2,Math.cos(a)*.5),.6+Math.random()*.5,.7+Math.random()*.8);}};
+export const sor=(x,y,z,n=5,k=1)=>{for(let i=0;i<n;i++)SP.add(x+(Math.random()-.5)*.2,y,z,V((Math.random()-.5)*2.4*k,(1.2+Math.random()*1.8)*k,(Math.random()-.2)*1.4*k),.9+Math.random()*.5);};
+export const brz=(x,y,z,n=14,k=1,dx=0,dz=0)=>{for(let i=0;i<n;i++)BP.add(x+(Math.random()-.5)*.3,y,z+(Math.random()-.5)*.2,V((Math.random()-.5)*2.4*k+dx,(1.4+Math.random()*2.2)*k,(Math.random()-.4)*1.6*k+dz),.8+Math.random()*.4,.6+Math.random()*.9);};
+export const chTick=dt=>{IP.tick(dt,3.2,0);SP.tick(dt,4.2,1);BP.tick(dt,5.5,0);},chClear=()=>{IP.clear();SP.clear();BP.clear();},chWarm=()=>{IP.warm();SP.warm();BP.warm();};
