@@ -27,7 +27,7 @@ export function ttl(a,b=''){if(!a){to_=0;return;}TI.children[0].textContent=a;TI
 let on=false,ix=0,ci=0,cur=null;const L7=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),foc=V(0,0,0);
 function tick(t,dt){W.t.value=t;fx(t,dt);PF.tick(dt);T_=on?t-T0:0;if(on){while(ci<CU.length&&CU[ci][0]<=T_)CU[ci++][1]();while(ix<SH.length&&SH[ix].t<=T_){cur=SH[ix++];if(cur.on)cur.on();}}
  for(const n in H){const a=H[n];if(a.sit)a.set({lL:a.sl??1.25,lR:a.sl??1.25});if(O.skirt&&O.skirt[n]){const q=O.skirt[n],u=a.su=mix(a.su||0,a.sit?1:0,1-Math.exp(-14*dt));a.h.r.legs.forEach(g=>{g.position.y=-q*u;g.position.z=.34-.06*u;});}if(a.fol&&a.g.parent)a.fol(a,t);}
- if(cur){const n=SH[ix]?SH[ix].t:O.END,k=on&&n>cur.t?cl((T_-cur.t)/(n-cur.t)):0,e=L7(cur.A,cur.B,cur.e?cur.e(k):k*k*(3-2*k)*.6+k*.4),f=cur.fol?H[cur.fol].g.position.x:0;Object.assign(view,{az:e[0],el:e[1]+(VERT()?(cur.pe??.08):0),d:VERT()?fit(e[2]*(cur.pw??.68),e[3]):fit(e[2],e[3]),x:e[4]+f,y:e[5],z:e[6]});view.f=cur.f??.5;view.w=cur.w??.42;foc.set(view.x,0,view.z);const s=SETS[set_];if(s&&s.blizh)s.blizh.visible=VERT()&&view.d>8.6;const q=Math.max(0,view.d-7.5);sc.fog.near=fg[0]+q;sc.fog.far=fg[1]+q;}
+ if(cur){const n=SH[ix]?SH[ix].t:O.END,k=on&&n>cur.t?cl((T_-cur.t)/(n-cur.t)):0,e=L7(cur.A,cur.B,cur.e?cur.e(k):k*k*(3-2*k)*.6+k*.4),f=cur.fol?H[cur.fol].g.position.x:0;Object.assign(view,{az:e[0],el:e[1]+(VERT()?(cur.pe??.08):0),d:VERT()?fit(e[2]*(cur.pw??.68),e[3]):fit(e[2],e[3]),x:e[4]+f,y:e[5],z:e[6]});view.f=cur.f??.5;view.w=cur.w??.42;foc.set(view.x,0,view.z);const s=SETS[set_];if(s&&s.blizh)s.blizh.visible=innerWidth<innerHeight*1.45&&view.d>5.2;const q=Math.max(0,view.d-7.5);sc.fog.near=fg[0]+q;sc.fog.far=fg[1]+q;}
  {const s=S.now.sd;S.sun.target.position.copy(foc);S.sun.position.set(foc.x+s[0]*1.7,s[1]*1.7,foc.z+s[2]*1.7);}
  const st=SETS[set_];if(st&&st.tick)st.tick(t);
  const ev=env(T_);for(const q of TK){const a=H[q.a];if(T_>=q.t0&&T_<q.t1){q.on=1;a.t.mouth=cl(.06+ev*1.05*(q.o.k||1),0,1.15);a.t.mw=.9+.2*Math.sin(t*9.7);if(!a.dance)a.t.hx=(q.o.hx??-.04)+.12*ev;}else if(q.on){q.on=0;a.t.mouth=0;a.t.mw=1;if(!a.dance)a.t.hx=0;}}
@@ -42,7 +42,7 @@ const wai=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))
 const lens=()=>{const f=VERT()?50:36;if(cam.fov!==f){cam.fov=f;cam.updateProjectionMatrix();}};
 const tr_=()=>{const lo=document.body.classList.contains('lo');for(const n in SETS){const s=SETS[n];if(s.trava)s.trava.count=window.FILM?s.nt:lo?s.nt*.36|0:s.nt*.66|0;}};
 async function gruz(say){let n=0;const hs=Object.keys(O.heroes),ks=Object.keys(O.sets),all=hs.length+ks.length*2,up=()=>say(Math.round(++n/all*100));
- await Promise.all(hs.map(async n=>{const a=await akter(n);H[n]=a;a.scale(O.heroes[n]);drop(a);up();}));
+ await Promise.all(hs.map(async n=>{const a=await akter((O.mod||{})[n]||n);a.name=n;H[n]=a;a.scale(O.heroes[n]);drop(a);up();}));
  for(const n of ks){SETS[n]=O.sets[n]();SETS[n].visible=false;sc.add(SETS[n]);up();if(!window.FILM)await wai();}
  O.ready&&O.ready();tr_();lens();const first=()=>{O.chp[0][1]&&O.chp[0][1]();};first();cur=SH[0];start((t,dt)=>{sync();tick(t,dt);},lens);
  if(!window.FILM){const c0=cur;let i=0;for(const n of ks){use(n);if(!i++){const o={};hs.forEach((h,j)=>o[h]=[j-hs.length/2,0,0]);cast(o);}O.warm&&O.warm(n);await wai();up();}cast({});O.reset&&O.reset();first();cur=c0;}
